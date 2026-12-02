@@ -73,6 +73,7 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (!kurscodeOk_(d.kurscode)) return json_({ ok: false, error: 'Kurscode falsch oder fehlt.' });
+    if (d.action === 'pruefen') return json_({ ok: true });   // nur Kurscode prüfen, kostet nichts
     if (d.action === 'auswerten') return auswerten_(d);
     if (d.action === 'senden') return senden_(d.daten || {});
     return json_({ ok: false, error: 'Unbekannte Aktion.' });

@@ -294,6 +294,7 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
     <div class="codebox" id="codeCard" hidden>
       <label for="kurscode">Kurscode</label>
       <input type="text" id="kurscode" placeholder="Bekommst du in der Veranstaltung" autocomplete="off">
+      <div class="msg err" id="codeMsg" role="alert"></div>
     </div>
     <h2 class="sect-h">Wähle eine Sitzung</h2>
     <p class="small" id="courseLabel"></p>
@@ -762,10 +763,24 @@ function renderSessions() {
   }).join("");
   $$("#sessionList .session").forEach(b => b.addEventListener("click", () => startSession(b.dataset.id)));
 }
-$("#kurscode").addEventListener("input", () => store.set(LS.kurscode, $("#kurscode").value.trim()));
+$("#kurscode").addEventListener("input", () => { store.set(LS.kurscode, $("#kurscode").value.trim()); $("#codeMsg").textContent = ""; });
+/* Kurscode beim Start vom Server prüfen lassen, damit niemand erst nach der ganzen Aufgabe merkt, dass er falsch ist. */
+let codeGeprueft = "";
+async function kurscodeOk() {
+  const c = $("#kurscode").value.trim();
+  const nein = text => { $("#codeMsg").textContent = text; $("#kurscode").focus(); return false; };
+  if (!c) return nein("Bitte zuerst den Kurscode eingeben.");
+  if (c === codeGeprueft) return true;
+  $("#codeMsg").textContent = "";
+  try {
+    const j = await (await fetch(CONFIG.backendUrl, { method: "POST", body: JSON.stringify({ action: "pruefen", kurscode: c }) })).json();
+    if (j.ok) { codeGeprueft = c; return true; }
+    return nein(j.error || "Der Kurscode stimmt nicht.");
+  } catch (e) { return nein("Der Server ist gerade nicht erreichbar. Bitte versuch es gleich noch einmal."); }
+}
 let timerStart = null, timerInt = null;
-function startSession(id) {
-  if (CONFIG.backendUrl && !$("#kurscode").value.trim()) { $("#kurscode").focus(); $("#kurscode").placeholder = "Bitte zuerst den Kurscode eingeben"; return; }
+async function startSession(id) {
+  if (CONFIG.backendUrl && !(await kurscodeOk())) return;
   state.session = course.sessions.find(s => s.id === id);
   state.lernweg = []; state.selbst = null;
   const s = state.session;
