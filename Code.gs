@@ -103,10 +103,12 @@ function auswerten_(d) {
     muteHttpExceptions: true
   });
   const code = res.getResponseCode();
-  const body = JSON.parse(res.getContentText());
+  const body = JSON.parse(res.getContentText('UTF-8'));
   if (code !== 200) return json_({ ok: false, error: 'KI-Dienst ' + code + ': ' + ((body.error && body.error.message) || 'Fehler') });
   if (body.stop_reason === 'max_tokens') return json_({ ok: false, error: 'Die Auswertung wurde abgeschnitten. Bitte noch einmal versuchen.' });
+  if (body.stop_reason === 'refusal') return json_({ ok: false, error: 'Die KI hat die Auswertung abgelehnt. Bitte die Antwort prüfen und noch einmal versuchen.' });
   const text = (body.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
+  if (!text.trim()) return json_({ ok: false, error: 'Die KI hat keine Auswertung geliefert. Bitte noch einmal versuchen.' });
   return json_({ ok: true, text: text });
 }
 

@@ -433,8 +433,10 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
    KONFIGURATION
    backendUrl leer = Demo-Modus: Auswertung per Prompt kopieren, nichts wird gesendet.
    Mit Server (Google Apps Script, siehe README): Auswertung über die Claude-API direkt auf der Seite.
+   Mit ?demo in der Adresse läuft die Seite immer im Demo-Modus, z. B. zum Vorführen des Dashboards.
    ===================================================================== */
-const CONFIG = { backendUrl: "", today: null };
+const DEMO = new URLSearchParams(location.search).has("demo");
+const CONFIG = { backendUrl: DEMO ? "" : "https://script.google.com/macros/s/AKfycbzg5HkBswG_8Q3-H74MQoKCKAhoM4-aJXP672bjHzmGmcahhtV7lpZMvqidOzUiJBH8/exec", today: null };
 
 /* ===================== KURSE UND ERWARTUNGSHORIZONTE ===================== */
 const COURSES = [{
