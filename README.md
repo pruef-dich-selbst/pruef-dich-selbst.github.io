@@ -43,6 +43,10 @@ Wer will, schickt die Kategorien anonym an die Lehrende. Das Dashboard zeigt dan
 
 Die Studierenden geben dann einmal den Kurscode ein und bekommen die Auswertung direkt auf der Seite. Im Tab „Für Lehrende“ lädt der `LEHR_KEY` die echten Daten.
 
+Mit `?demo` hinter der Adresse (z. B. `https://pruef-dich-selbst.github.io/?demo`) läuft die Seite trotzdem im Demo-Modus, etwa um das Dashboard mit Beispieldaten vorzuführen.
+
+Wenn `Code.gs` geändert wird: im Apps-Script-Editor einfügen und speichern, dann Bereitstellen → Bereitstellungen verwalten → Bearbeiten → Version „Neue Version“. So bleibt die Web-App-URL gleich.
+
 ## Kosten
 
 Ausgewertet wird mit Claude Opus 5.5. Das kostet 4 Dollar pro Million Eingabe-Tokens und 20 Dollar pro Million Ausgabe-Tokens. Eine Auswertung liegt grob bei 5 bis 10 Cent, je nachdem, wie lang die Antworten sind und wie viel das Modell nachdenkt. 1.000 Auswertungen in einem Semester kosten also etwa 50 bis 100 Dollar.
