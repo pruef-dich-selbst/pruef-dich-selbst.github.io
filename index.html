@@ -203,10 +203,13 @@ details.howto[open] { padding-bottom: 20px; }
 .subtabs button { appearance: none; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 600; color: var(--ink-2); padding: 10px 0 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
 .subtabs button:hover { color: var(--ink); }
 .subtabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-details.sess > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
-details.sess > summary::-webkit-details-marker { display: none; }
-details.sess > summary::before { content: "▸"; color: var(--muted); font-size: 15px; padding-top: 2px; transition: transform .15s; }
-details.sess[open] > summary::before { transform: rotate(90deg); }
+details.sess > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 22px 1fr; gap: 6px; }
+details.sess > summary::-webkit-details-marker, details.howto > summary::-webkit-details-marker, details.person > summary::-webkit-details-marker { display: none; }
+details.howto > summary, details.person > summary { list-style: none; }
+details.sess > summary::before, details.howto > summary::before, details.person > summary::before { content: ""; align-self: start; width: 8px; height: 8px; border-right: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); transform: rotate(-45deg); transition: transform .15s; margin-top: 8px; }
+details.howto > summary::before, details.person > summary::before { display: inline-block; margin: 0 12px 2px 2px; vertical-align: middle; }
+details.sess[open] > summary::before, details.howto[open] > summary::before, details.person[open] > summary::before { transform: rotate(45deg); }
+details.sess > summary:hover::before, details.howto > summary:hover::before, details.person > summary:hover::before { border-color: var(--ink); }
 details.sess > .sess-b { padding: 18px 0 0 24px; }
 @media (max-width: 640px) { details.sess > .sess-b { padding-left: 0; } .subtabs { gap: 16px; } .subtabs button { font-size: 15px; } }
 .minihint { margin: -4px 0 8px; }
@@ -222,7 +225,7 @@ table.data td .soll { font-weight: 400; font-size: 14px; color: var(--ink-2); ma
 .sess { border-top: 1px solid var(--line-2); padding: 18px 0; }
 
 details.person { border-bottom: 1px solid var(--line-2); }
-details.person > summary { cursor: pointer; padding: 14px 0; font-size: 17px; list-style-position: outside; }
+details.person > summary { cursor: pointer; padding: 14px 0; font-size: 17px; }
 details.person > summary .small { margin-left: 8px; }
 details.person[open] > summary { padding-bottom: 6px; }
 details.einr { border-top: 1px solid var(--line); margin-left: 18px; }
