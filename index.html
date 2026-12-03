@@ -1367,14 +1367,15 @@ function renderDashboard() {
   const persons = new Set(rows.filter(r => r.ident && r.ident.modus !== "anonym").map(r => r.ident.codename || r.ident.name));
   const anon = rows.filter(r => !r.ident || r.ident.modus === "anonym").length;
   $("#kpis").innerHTML = `
-    <div class="kpi"><div class="v">${rows.length}</div><div class="l">Einreichungen</div></div>
+    <div class="kpi"><div class="v">${rows.length}</div><div class="l">Einreichungen, davon ${rows.filter(r => r.kalt === false).length} mit Nachschauen in Folien oder Mitschrift</div></div>
     <div class="kpi"><div class="v">${persons.size}</div><div class="l">Personen mit Codename oder Name, dazu ${anon} anonym</div></div>
     <div class="kpi"><div class="v">${pct(rows.filter(r => usedKI(r.lernweg)).length, rows.length)} %</div><div class="l">haben mit KI nachbereitet</div></div>
     <div class="kpi"><div class="v">${median(rows.map(r => r.tage))}</div><div class="l">Tage nach der Sitzung, Median</div></div>`;
-  const gK = groupStats(rows.filter(r => usedKI(r.lernweg))), gO = groupStats(rows.filter(r => !usedKI(r.lernweg)));
+  const ohneNachschauen = rows.filter(r => r.kalt !== false);
+  const gK = groupStats(ohneNachschauen.filter(r => usedKI(r.lernweg))), gO = groupStats(ohneNachschauen.filter(r => !usedKI(r.lernweg)));
   const row = (lbl, g) => `<tr><td>${lbl}</td><td>${g ? g.n : "–"}</td><td>${g ? g.score + " %" : "–"}</td><td>${g ? g.probe + " %" : "–"}</td><td>${g ? g.eigen + " %" : "–"}</td><td>${g ? (g.over > 0 ? "+" : "") + g.over : "–"}</td><td>${g ? g.leer : "–"}</td></tr>`;
   $("#kiCompare").innerHTML = `<h2>Mit KI gelernt oder ohne?</h2>
-    <p class="small">Gemessen wird immer ohne Hilfsmittel. Verglichen wird, wie die Personen vorher gelernt haben, über alle Sitzungen.</p>
+    <p class="small">Gemessen wird immer ohne Hilfsmittel. Verglichen wird, wie die Personen vorher gelernt haben, über alle Sitzungen. Einreichungen, bei denen jemand angegeben hat, zwischendurch nachzuschauen, zählen hier nicht mit.</p>
     <div class="tablewrap"><table class="data"><thead><tr><th>Nachbereitung</th><th>n</th><th>Ergebnis</th><th>Übersetzung bestanden</th><th>Eigener Gedanke eigenständig</th><th>Selbstüber&shy;schätzung, Punkte</th><th>Leere Sätze</th></tr></thead>
     <tbody>${row("Mit KI", gK)}${row("Ohne KI", gO)}</tbody></table></div>
     <p class="caveat">Ergebnis ist der Durchschnitt pro Einreichung, „sitzt“ zählt voll, „wackelt“ halb. Selbstüberschätzung ist geschätzt minus erreicht. Das ist eine Beobachtung, kein Experiment: Wer mit KI lernt, unterscheidet sich vielleicht auch sonst.</p>`;
