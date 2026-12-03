@@ -213,6 +213,8 @@ details.sess > summary:hover::before, details.howto > summary:hover::before, det
 details.sess > .sess-b { padding: 18px 0 0 24px; }
 @media (max-width: 640px) { details.sess > .sess-b { padding-left: 0; } .subtabs { gap: 16px; } .subtabs button { font-size: 15px; } }
 .minihint { margin: -4px 0 8px; }
+.sendinfo { font-size: 15px; line-height: 1.5; margin: 6px 0 8px; }
+.sendinfo b { color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .howto dl { display: grid; grid-template-columns: 10em 1fr; gap: 12px 24px; margin-top: 18px; max-width: 56em; font-size: 15px; line-height: 1.5; }
 .howto dt { font-weight: 700; }
@@ -429,7 +431,8 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
       </div>
       <div id="sendCard">
         <h2>An die Lehre senden</h2>
-        <p class="small">Nur Kategorien, nie deine Texte oder Zitate. Freiwillig und ohne Einfluss auf Noten.</p>
+        <p class="sendinfo"><b>Kein Satz von dir geht an die Lehrende.</b> Deine Antworten, deine Übersetzung, dein eigener Gedanke und die Zitate im Bogen bleiben nur auf diesem Gerät.</p>
+        <p class="small">Gesendet wird nur: sitzt, wackelt, falsch oder fehlt für jede der fünf Kernaussagen, die Stufe bei Übersetzung und eigenem Gedanken, die Zahl der leeren Sätze, deine Selbsteinschätzung, wie du nachbereitet hast und wie viele Tage nach der Sitzung. Dazu bis zu drei Fehlvorstellungen, die die KI in eigenen Worten beschrieben hat, nicht in deinen. Freiwillig und ohne Einfluss auf Noten.</p>
         <div class="ident">
           <label><input type="radio" name="ident" value="anonym" checked> <span>Ganz anonym</span></label>
           <label><input type="radio" name="ident" value="codename"> <span>Mit Codename, damit Verläufe sichtbar werden, ohne dass jemand weiß, wer du bist</span></label>
