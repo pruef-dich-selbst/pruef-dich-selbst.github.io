@@ -180,6 +180,7 @@ button.histrow:hover .open { color: var(--accent-dark); }
 .lead2 { font-size: 19px; color: var(--ink-2); max-width: 36em; margin-bottom: 28px; }
 .note { font-size: 15px; border-left: 3px solid var(--red); padding: 4px 0 4px 14px; color: var(--ink-2); margin: 0 0 32px; max-width: 46em; }
 .note.live { border-left-color: var(--accent); }
+.demo-note { margin: 18px 0 0; }
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; border-top: 2px solid var(--ink); padding-top: 18px; margin-bottom: 56px; }
 .kpi .v { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .kpi .l { font-size: 14px; color: var(--ink-2); line-height: 1.4; margin-top: 4px; }
@@ -305,6 +306,7 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
 </header>
 
 <main class="wrap">
+<p class="note demo-note" id="demoNote" hidden><b>Demo-Version zum Ausprobieren.</b> Ausgewertet wird über deine eigene KI per Prompt kopieren, gesendet wird nichts, und unter „Für Lehrende“ stehen erfundene Daten. Dein Verlauf hier ist getrennt von dem in der echten Version.</p>
 <section class="view active" id="view-ueben">
 
   <div class="progress" id="progress" hidden><span class="lbl" id="progLbl"></span><span class="track" id="progTrack"></span></div>
@@ -786,7 +788,7 @@ const LERNWEG = [
 ];
 const SELBST = [{ v: 10, l: "fast nichts" }, { v: 30, l: "wenig" }, { v: 50, l: "etwa die Hälfte" }, { v: 70, l: "das meiste" }, { v: 90, l: "fast alles" }];
 const STEPNAMES = ["Sitzung", "Vorher", "Erklären", "Übersetzen", "Selbst denken", "Auswerten", "Ergebnis"];
-const LS = { results: "pd.results", codename: "pd.codename", demo: "pd.demoSubmissions", key: "pd.lehrKey", kurscode: "pd.kurscode" };
+const LS = { results: DEMO ? "pd.demo.results" : "pd.results", codename: "pd.codename", demo: "pd.demoSubmissions", key: "pd.lehrKey", kurscode: "pd.kurscode" };
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -810,6 +812,7 @@ function squares(s, r) {
 }
 
 const course = COURSES[0];
+if (DEMO) document.getElementById("demoNote").hidden = false;
 const state = { session: null, result: null, lernweg: [], selbst: null };
 
 /* ---------------- Ansichten und Schritte ---------------- */
@@ -1397,7 +1400,9 @@ function renderEinzeln(rows) {
   const wer = r => r.ident && r.ident.modus === "codename" ? r.ident.codename : r.ident && r.ident.modus === "name" ? r.ident.name : "";
   const reihenfolge = r => (sess[r.sitzung] ? sess[r.sitzung].datum : "") + String(r.ts || "");
   const lw = r => (r.lernweg || []).map(id => (LERNWEG.find(x => x.id === id) || { label: id }).label).join(", ") || "keine Angabe";
-  const zeile = r => {
+  const zahl = v => Number.isFinite(+v) ? Math.round(+v) : 0;
+  const zeile = r0 => {
+    const r = { ...r0, tage: zahl(r0.tage), selbst: zahl(r0.selbst), score: zahl(r0.score), leer: zahl(r0.leer) };
     const s = sess[r.sitzung]; if (!s) return "";
     const kat = (k, v) => `<dt>${k}</dt><dd>${sq(v)}<span>${esc(v || "–")}</span></dd>`;
     return `<details class="einr"><summary>${squares(s, r)}<span class="small">${fmtDate(s.datum)}, ${esc(s.titel)}. ${r.tage} ${r.tage === 1 ? "Tag" : "Tage"} danach. Geschätzt ${r.selbst} %, erreicht ${r.score} %. ${usedKI(r.lernweg) ? "Mit KI" : "Ohne KI"}${r.kalt === false ? ", mit Nachschauen" : ""}.</span><span class="open">Einzelheiten</span></summary>
