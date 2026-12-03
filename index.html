@@ -1198,7 +1198,9 @@ $("#doParse").addEventListener("click", () => {
 });
 $("#doApi").addEventListener("click", async () => {
   const btn = $("#doApi"); btn.disabled = true;
-  $("#apiMsg").className = "msg"; $("#apiMsg").innerHTML = `<span class="spinner"></span>Wird kodiert. Das dauert meist 20 bis 60 Sekunden.`;
+  const warnen = e => { e.preventDefault(); e.returnValue = ""; };
+  window.addEventListener("beforeunload", warnen);
+  $("#apiMsg").className = "msg"; $("#apiMsg").innerHTML = `<span class="spinner"></span>Wird kodiert. Das dauert meist 20 bis 60 Sekunden. Lass die Seite so lange offen und lade sie nicht neu, sonst geht die Auswertung verloren.`;
   try {
     const res = await fetch(CONFIG.backendUrl, { method: "POST", body: JSON.stringify({ action: "auswerten", kurscode: store.get(LS.kurscode, ""), user: buildUser(state.session) }) });
     const j = await res.json();
@@ -1209,7 +1211,7 @@ $("#doApi").addEventListener("click", async () => {
     $("#apiMsg").textContent = ""; acceptResult(p, "Claude Opus (Server)");
   } catch (e) {
     $("#apiMsg").className = "msg err"; $("#apiMsg").textContent = "Auswertung fehlgeschlagen: " + e.message;
-  } finally { btn.disabled = false; }
+  } finally { btn.disabled = false; window.removeEventListener("beforeunload", warnen); }
 });
 
 /* ---------------- 7 Ergebnis: der Korrekturbogen ---------------- */
