@@ -167,6 +167,11 @@ pre.share { font-family: var(--sans); font-size: 16px; line-height: 1.65; backgr
 /* Verlauf */
 .hist h2 { font-size: 21px; margin: 30px 0 4px; }
 .histrow { display: grid; grid-template-columns: 1fr; gap: 6px; border-bottom: 1px solid var(--line); padding: 14px 0; }
+button.histrow { appearance: none; width: 100%; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+button.histrow .open { font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+button.histrow:hover .open { color: var(--accent-dark); }
+.histlegend { font-size: 15px; color: var(--ink-2); line-height: 1.6; margin: 0 0 28px; max-width: 40em; }
+.histlegend .sq { vertical-align: -1px; margin: 0 4px 0 6px; }
 .squares { display: flex; gap: 3px; align-items: center; }
 .squares .gap { width: 10px; }
 
@@ -1243,6 +1248,13 @@ function renderResult() {
   $("#codename").value = store.get(LS.codename, null) || randomCodename();
   $("#consent").checked = false; $("#sendBtn").disabled = true; $("#sendMsg").textContent = ""; $("#sendMsg").className = "msg";
   $$('input[name="ident"]').forEach(i => i.checked = i.value === "anonym"); identUI();
+  if (r.gesendet) { $("#sendMsg").className = "msg"; $("#sendMsg").textContent = "Diese Runde hast du schon geteilt."; }
+}
+function openResult(i) {
+  const r = store.get(LS.results, [])[i]; if (!r) return;
+  const s = course.sessions.find(x => x.id === r.sitzung); if (!s) return;
+  state.session = s; state.result = r; state.resultIndex = i;
+  showTab("ueben"); renderResult(); goStep(7);
 }
 function shareText(s, r) {
   const sqs = s.kern.map(k => EMOJI[r.kern[k.id]]).join("");
@@ -1259,7 +1271,7 @@ function randomCodename() {
 }
 function identUI() { const v = $('input[name="ident"]:checked').value; $("#codenameRow").hidden = v !== "codename"; $("#nameRow").hidden = v !== "name"; }
 $$('input[name="ident"]').forEach(i => i.addEventListener("change", identUI));
-$("#consent").addEventListener("change", () => { $("#sendBtn").disabled = !$("#consent").checked; });
+$("#consent").addEventListener("change", () => { $("#sendBtn").disabled = !$("#consent").checked || !!(state.result && state.result.gesendet); });
 $("#sendBtn").addEventListener("click", async () => {
   const r = state.result, mode = $('input[name="ident"]:checked').value;
   if (mode === "name" && !$("#realname").value.trim()) { $("#sendMsg").className = "msg err"; $("#sendMsg").textContent = "Bitte gib deinen Namen ein oder wähl anonym."; return; }
@@ -1288,11 +1300,14 @@ $("#again").addEventListener("click", () => { renderSessions(); goStep(1); });
 function renderHistory() {
   const all = store.get(LS.results, []);
   if (!all.length) { $("#histCard").innerHTML = `<p>Noch keine Runde gespeichert. Fang unter „Prüfen“ an.</p>`; return; }
-  const by = {}; all.forEach(r => (by[r.sitzung] = by[r.sitzung] || []).push(r));
-  $("#histCard").innerHTML = course.sessions.filter(s => by[s.id]).map(s => `<h2>${esc(s.titel)}</h2><p class="small" style="margin:0 0 6px">Sitzung vom ${fmtDate(s.datum)}</p>` + by[s.id].map(r => `<div class="histrow">
+  const by = {}; all.forEach((r, i) => (by[r.sitzung] = by[r.sitzung] || []).push([r, i]));
+  const legend = `<p class="histlegend">Die ersten Kästchen sind die Kernaussagen:${sq("sitzt")}sitzt${sq("wackelt")}wackelt${sq("falsch")}falsch${sq("fehlt")}fehlt. Nach der Lücke folgen Übersetzung und eigener Gedanke in denselben Farben: Blau heißt bestanden bzw. eigenständig, Hellblau teilweise, Rot nicht bestanden, Grau fehlt oder nicht eigenständig.</p>`;
+  $("#histCard").innerHTML = legend + course.sessions.filter(s => by[s.id]).map(s => `<h2>${esc(s.titel)}</h2><p class="small" style="margin:0 0 6px">Sitzung vom ${fmtDate(s.datum)}</p>` + by[s.id].map(([r, i]) => `<button class="histrow" data-i="${i}">
       ${squares(s, r)}
-      <div class="small">${new Date(r.ts).toLocaleDateString("de-DE")}, ${r.tage} Tage nach der Sitzung. Geschätzt ${r.selbst} %, erreicht ${r.score} %. ${usedKI(r.lernweg) ? "Mit KI nachbereitet" : "Ohne KI nachbereitet"}${r.gesendet ? ", geteilt" : ""}.</div></div>`).join("")).join("")
+      <span class="small">${new Date(r.ts).toLocaleDateString("de-DE")}, ${r.tage} Tage nach der Sitzung. Geschätzt ${r.selbst} %, erreicht ${r.score} %. ${usedKI(r.lernweg) ? "Mit KI nachbereitet" : "Ohne KI nachbereitet"}${r.kalt === false ? ", mit Nachschauen" : ""}${r.gesendet ? ", geteilt" : ""}.</span>
+      <span class="open">Korrekturbogen ansehen</span></button>`).join("")).join("")
     + `<div class="actions"><button class="link" id="clearHist">Verlauf löschen</button></div>`;
+  $$("#histCard button.histrow").forEach(b => b.addEventListener("click", () => openResult(+b.dataset.i)));
   $("#clearHist").addEventListener("click", () => { if (!window.confirm || window.confirm("Wirklich alle gespeicherten Runden in diesem Browser löschen?")) { store.set(LS.results, []); renderHistory(); renderSessions(); } });
 }
 
