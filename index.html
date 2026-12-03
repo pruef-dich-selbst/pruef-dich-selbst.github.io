@@ -208,6 +208,7 @@ details.sess > summary::before { content: "▸"; color: var(--muted); font-size:
 details.sess[open] > summary::before { transform: rotate(90deg); }
 details.sess > .sess-b { padding: 18px 0 0 24px; }
 @media (max-width: 640px) { details.sess > .sess-b { padding-left: 0; } .subtabs { gap: 16px; } .subtabs button { font-size: 15px; } }
+.minihint { margin: -4px 0 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .howto dl { display: grid; grid-template-columns: 10em 1fr; gap: 12px 24px; margin-top: 18px; max-width: 56em; font-size: 15px; line-height: 1.5; }
 .howto dt { font-weight: 700; }
@@ -453,14 +454,19 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
   <div class="keyrow" id="keyRow" hidden><input type="password" id="lehrKey" placeholder="Schlüssel für Lehrende"><button class="btn" id="loadLive">Daten laden</button></div>
   <div class="kpis" id="kpis"></div>
   <details class="howto" id="howto">
-    <summary>So liest du die Zahlen<span class="small">K1 bis K5, sitzt, wackelt, Übersetzung, eigener Gedanke</span></summary>
+    <summary>So liest du die Zahlen<span class="small">alle Stufen, Selbsteinschätzung, was „mit KI“ heißt</span></summary>
     <p class="small">Jede Einreichung besteht aus drei Antworten, die alle ohne Hilfsmittel gesprochen oder geschrieben werden. Eine KI ordnet sie nach einem festen Leitfaden ein. Inhaltlich zählt dabei nur der Erwartungshorizont der Lehrenden.</p>
     <dl>
       <dt>Verstehen</dt><dd>Die Übungsaufgabe der Sitzung frei beantworten. Für jede Sitzung legt die Lehrende fünf Kernaussagen fest, die eine gute Antwort enthalten sollte, abgekürzt K1 bis K5. Jede wird so eingeordnet:<div class="kats" id="legendInline"></div></dd>
-      <dt>Übersetzung</dt><dd>Einen Fachbegriff aus der Sitzung so erklären, dass ihn jemand ohne Soziologie versteht. Zeigt, ob hinter der Fachsprache Verständnis steckt oder nur die Sprechweise.</dd>
-      <dt>Eigener Gedanke</dt><dd>Ein eigener Einwand, ein Beispiel, eine Frage oder eine Verbindung, die über die Sitzung hinausgeht. „Eigenständig“ heißt: erkennbar eigen und nachvollziehbar begründet. Ob er stimmt, spielt keine Rolle.</dd>
+      <dt>Übersetzung</dt><dd>Einen Fachbegriff aus der Sitzung so erklären, dass ihn jemand ohne Soziologie versteht. Zeigt, ob hinter der Fachsprache Verständnis steckt oder nur die Sprechweise. <b>Bestanden</b>: ohne Fachbegriffe verständlich und inhaltlich richtig. <b>Teilweise</b>: stellenweise Fachsprache oder nur halb richtig. <b>Nicht bestanden</b>: Fachsprache, falsch oder ohne Gehalt.</dd>
+      <dt>Eigener Gedanke</dt><dd>Ein eigener Einwand, ein Beispiel, eine Frage oder eine Verbindung, die über die Sitzung hinausgeht. Ob er stimmt, spielt keine Rolle. <b>Eigenständig</b>: erkennbar eigen und nachvollziehbar begründet. <b>Ansatzweise</b>: ein eigener Ansatz ist da, bleibt aber vage oder unbegründet. <b>Nicht eigenständig</b>: gibt nur Stoff aus der Sitzung wieder oder bleibt bei Floskeln.</dd>
       <dt>Leere Sätze</dt><dd>Sätze, die fachlich klingen, aber nichts erklären. Streicht man die Fachbegriffe, bleibt keine Aussage übrig.</dd>
+      <dt>Fehlvorstellungen</dt><dd>Typische Missverständnisse, die in einer Antwort vorkommen, höchstens drei. Die KI beschreibt sie in einem eigenen kurzen Satz. Es sind keine Zitate der Studierenden.</dd>
       <dt>Ergebnis</dt><dd>Anteil der Kernaussagen, die sitzen. „Wackelt“ zählt halb.</dd>
+      <dt>Selbsteinschätzung</dt><dd>Vor dem Antworten schätzen die Studierenden ein, wie viel sie können, in fünf Stufen von „fast nichts“ bis „fast alles“. Gerechnet wird mit 10, 30, 50, 70 und 90 %, damit sich die Schätzung mit dem Ergebnis vergleichen lässt. Die Prozentzahl ist also nur ungefähr.</dd>
+      <dt>Mit KI, ohne KI</dt><dd>Vorher geben die Studierenden an, wie sie die Sitzung nachbereitet haben. „Mit KI“ heißt: Sie haben „mit KI erklären oder zusammenfassen lassen“ oder „mit KI geübt oder abfragen lassen“ angekreuzt, auch zusammen mit anderem. Alle anderen zählen als „ohne KI“.</dd>
+      <dt>Mit Nachschauen</dt><dd>Wer vorher nicht zusagt, beim Antworten weder in Folien noch in Mitschrift oder Zusammenfassungen zu schauen, wird als „mit Nachschauen“ markiert.</dd>
+      <dt>Einreichung</dt><dd>Eine Runde zu einer Sitzung. Dieselbe Person kann mehrmals einreichen. Mit Codename oder Name lässt sich das zuordnen, anonyme Einreichungen nicht.</dd>
     </dl>
   </details>
   <div class="subtabs" id="subtabs" role="tablist">
@@ -1466,7 +1472,7 @@ function renderDashboard() {
   const gK = groupStats(ohneNachschauen.filter(r => usedKI(r.lernweg))), gO = groupStats(ohneNachschauen.filter(r => !usedKI(r.lernweg)));
   const row = (lbl, g) => `<tr><td>${lbl}</td><td>${g ? g.n : "–"}</td><td>${g ? g.score + " %" : "–"}</td><td>${g ? g.probe + " %" : "–"}</td><td>${g ? g.eigen + " %" : "–"}</td><td>${g ? (g.over > 0 ? "+" : "") + g.over : "–"}</td><td>${g ? g.leer : "–"}</td></tr>`;
   $("#kiCompare").innerHTML = `<h2 class="sr-only">Mit KI gelernt oder ohne?</h2>
-    <p class="small">Gemessen wird immer ohne Hilfsmittel. Verglichen wird, wie die Personen vorher gelernt haben, über alle Sitzungen. Einreichungen, bei denen jemand angegeben hat, zwischendurch nachzuschauen, zählen hier nicht mit.</p>
+    <p class="small">Gemessen wird immer ohne Hilfsmittel. Verglichen wird, wie die Personen vorher gelernt haben, über alle Sitzungen. „Mit KI“ heißt, dass beim Lernweg eine der beiden KI-Möglichkeiten angekreuzt war. Einreichungen, bei denen jemand angegeben hat, zwischendurch nachzuschauen, zählen hier nicht mit.</p>
     <div class="tablewrap"><table class="data"><thead><tr><th>Nachbereitung</th><th>n</th><th>Ergebnis</th><th>Übersetzung bestanden</th><th>Eigener Gedanke eigenständig</th><th>Selbstüber&shy;schätzung, Punkte</th><th>Leere Sätze</th></tr></thead>
     <tbody>${row("Mit KI", gK)}${row("Ohne KI", gO)}</tbody></table></div>
     <p class="caveat">Ergebnis ist der Durchschnitt pro Einreichung, „sitzt“ zählt voll, „wackelt“ halb. Selbstüberschätzung ist geschätzt minus erreicht. Das ist eine Beobachtung, kein Experiment: Wer mit KI lernt, unterscheidet sich vielleicht auch sonst.</p>`;
@@ -1493,17 +1499,17 @@ function renderDashboard() {
       ${bars}
       <button class="tbtn" data-tbl="${si}">Als Tabelle</button>${table}
       <div class="minis">
-        <div class="mini"><h4>Behalten</h4><table>
+        <div class="mini"><h4>Behalten</h4><p class="small minihint">Ergebnis nach Abstand zwischen Vorlesung und Einreichung.</p><table>
           <tr><td>bis 7 Tage danach</td><td class="n">n = ${early.length}</td><td class="p">${early.length ? Math.round(avg(early.map(r => r.score))) + " %" : "–"}</td></tr>
           <tr><td>ab 8 Tagen</td><td class="n">n = ${late.length}</td><td class="p">${late.length ? Math.round(avg(late.map(r => r.score))) + " %" : "–"}</td></tr></table></div>
         <div class="mini"><h4>Übersetzung von „${esc(s.probe)}“</h4>${bar(pc, PROBE, n, (o, c, p) => `${o}: ${p} % (${c} von ${n})`)}
           <h4 class="second">Eigener Gedanke</h4>${bar(ec, EIGEN, n, (o, c, p) => `${o}: ${p} % (${c} von ${n})`)}</div>
-        <div class="mini"><h4>Selbsteinschätzung</h4><table>
+        <div class="mini"><h4>Selbsteinschätzung</h4><p class="small minihint">Im Schnitt vorher geschätzt und tatsächlich erreicht.</p><table>
           <tr><td>geschätzt</td><td class="p">${Math.round(avg(rs.map(r => r.selbst)))} %</td></tr>
           <tr><td>erreicht</td><td class="p">${Math.round(avg(rs.map(r => r.score)))} %</td></tr>
           <tr><td>leere Sätze pro Antwort</td><td class="p">${dec(avg(rs.map(r => r.leer || 0)))}</td></tr></table></div>
       </div>
-      ${fehlTop.length ? `<div class="quotes"><h4>Häufige Fehlvorstellungen</h4><ul>${fehlTop.map(([f, c]) => `<li>${esc(f)}<span>${c}×</span></li>`).join("")}</ul></div>` : ""}
+      ${fehlTop.length ? `<div class="quotes"><h4>Häufige Fehlvorstellungen</h4><p class="small minihint">Von der KI in eigenen Worten beschrieben, keine Zitate.</p><ul>${fehlTop.map(([f, c]) => `<li>${esc(f)}<span>${c}×</span></li>`).join("")}</ul></div>` : ""}
     </div></details>`;
   }).join("");
   $$(".tbtn").forEach(b => b.addEventListener("click", () => { const t = $("#tbl-" + b.dataset.tbl); t.hidden = !t.hidden; b.textContent = t.hidden ? "Als Tabelle" : "Tabelle ausblenden"; }));
