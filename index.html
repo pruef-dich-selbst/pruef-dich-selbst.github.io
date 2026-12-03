@@ -202,6 +202,21 @@ table.data td .soll { font-weight: 400; font-size: 14px; color: var(--ink-2); ma
 .sess .khint { font-size: 14px; color: var(--muted); margin: -8px 0 8px; }
 @media (max-width: 640px) { .howto dl { grid-template-columns: 1fr; gap: 4px; } .howto dd { margin-bottom: 10px; } }
 .sess { border-top: 1px solid var(--line-2); padding-top: 26px; margin-bottom: 56px; }
+#einzeln { border-top: 2px solid var(--ink); padding-top: 26px; }
+details.person { border-bottom: 1px solid var(--line-2); }
+details.person > summary { cursor: pointer; padding: 14px 0; font-size: 17px; list-style-position: outside; }
+details.person > summary .small { margin-left: 8px; }
+details.person[open] > summary { padding-bottom: 6px; }
+details.einr { border-top: 1px solid var(--line); margin-left: 18px; }
+details.einr > summary { cursor: pointer; padding: 10px 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+details.einr > summary::-webkit-details-marker { display: none; }
+details.einr > summary { list-style: none; }
+details.einr > summary .open { font-size: 14px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+details.einr[open] > summary .open { color: var(--muted); }
+.einr-d { display: grid; grid-template-columns: minmax(0, 18em) 1fr; gap: 6px 18px; margin: 4px 0 16px; font-size: 15px; }
+.einr-d dt { color: var(--ink-2); }
+.einr-d dd { margin: 0; display: flex; gap: 8px; align-items: baseline; }
+@media (max-width: 640px) { details.einr { margin-left: 0; } .einr-d { grid-template-columns: 1fr; gap: 2px; } .einr-d dd { margin-bottom: 8px; } }
 .sess-h { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
 .sess-h .d { font-size: 14px; color: var(--muted); font-weight: 600; }
 .sess-h h3 { font-size: 23px; margin-top: 4px; }
@@ -435,6 +450,7 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
   <div class="block" id="kiCompare"></div>
   <div class="legend" id="legend"></div>
   <div id="dashSessions"></div>
+  <div class="block" id="einzeln"></div>
 </section>
 
 <section class="view info" id="view-info">
@@ -1224,7 +1240,7 @@ function krow(bodyHtml, randHtml, cls) { return `<div class="krow${cls ? " " + c
 function renderResult() {
   const s = state.session, r = state.result, n = s.kern.length;
   const sitzt = s.kern.filter(x => r.kern[x.id] === "sitzt").length;
-  $("#s7meta").textContent = `Sitzung vom ${fmtDate(s.datum)}: ${s.titel}. ${r.tage} Tage danach, ${usedKI(r.lernweg) ? "mit KI nachbereitet" : "ohne KI nachbereitet"}${r.kalt ? "" : ", mit Nachschauen"}.`;
+  $("#s7meta").textContent = `Sitzung vom ${fmtDate(s.datum)}: ${s.titel}. ${r.tage} ${r.tage === 1 ? "Tag" : "Tage"} danach, ${usedKI(r.lernweg) ? "mit KI nachbereitet" : "ohne KI nachbereitet"}${r.kalt ? "" : ", mit Nachschauen"}.`;
   $("#s7title").textContent = `${sitzt} von ${n} Kernaussagen sitzen.`;
   const diff = r.selbst - r.score;
   const calib = `<h3>Selbsteinschätzung und Ergebnis</h3>
@@ -1304,7 +1320,7 @@ function renderHistory() {
   const legend = `<p class="histlegend">Die ersten Kästchen sind die Kernaussagen:${sq("sitzt")}sitzt${sq("wackelt")}wackelt${sq("falsch")}falsch${sq("fehlt")}fehlt. Nach der Lücke folgen Übersetzung und eigener Gedanke in denselben Farben: Blau heißt bestanden bzw. eigenständig, Hellblau teilweise, Rot nicht bestanden, Grau fehlt oder nicht eigenständig.</p>`;
   $("#histCard").innerHTML = legend + course.sessions.filter(s => by[s.id]).map(s => `<h2>${esc(s.titel)}</h2><p class="small" style="margin:0 0 6px">Sitzung vom ${fmtDate(s.datum)}</p>` + by[s.id].map(([r, i]) => `<button class="histrow" data-i="${i}">
       ${squares(s, r)}
-      <span class="small">${new Date(r.ts).toLocaleDateString("de-DE")}, ${r.tage} Tage nach der Sitzung. Geschätzt ${r.selbst} %, erreicht ${r.score} %. ${usedKI(r.lernweg) ? "Mit KI nachbereitet" : "Ohne KI nachbereitet"}${r.kalt === false ? ", mit Nachschauen" : ""}${r.gesendet ? ", geteilt" : ""}.</span>
+      <span class="small">${new Date(r.ts).toLocaleDateString("de-DE")}, ${r.tage} ${r.tage === 1 ? "Tag" : "Tage"} nach der Sitzung. Geschätzt ${r.selbst} %, erreicht ${r.score} %. ${usedKI(r.lernweg) ? "Mit KI nachbereitet" : "Ohne KI nachbereitet"}${r.kalt === false ? ", mit Nachschauen" : ""}${r.gesendet ? ", geteilt" : ""}.</span>
       <span class="open">Korrekturbogen ansehen</span></button>`).join("")).join("")
     + `<div class="actions"><button class="link" id="clearHist">Verlauf löschen</button></div>`;
   $$("#histCard button.histrow").forEach(b => b.addEventListener("click", () => openResult(+b.dataset.i)));
@@ -1376,6 +1392,28 @@ function groupStats(rs) {
   return { n: rs.length, score: Math.round(avg(rs.map(r => r.score))), probe: pct(rs.filter(r => r.probe === "bestanden").length, rs.length),
     eigen: pct(rs.filter(r => r.eigen === "eigenständig").length, rs.length), over: Math.round(avg(rs.map(r => r.selbst - r.score))), leer: dec(avg(rs.map(r => r.leer || 0))) };
 }
+function renderEinzeln(rows) {
+  const sess = Object.fromEntries(course.sessions.map(s => [s.id, s]));
+  const wer = r => r.ident && r.ident.modus === "codename" ? r.ident.codename : r.ident && r.ident.modus === "name" ? r.ident.name : "";
+  const reihenfolge = r => (sess[r.sitzung] ? sess[r.sitzung].datum : "") + String(r.ts || "");
+  const lw = r => (r.lernweg || []).map(id => (LERNWEG.find(x => x.id === id) || { label: id }).label).join(", ") || "keine Angabe";
+  const zeile = r => {
+    const s = sess[r.sitzung]; if (!s) return "";
+    const kat = (k, v) => `<dt>${k}</dt><dd>${sq(v)}<span>${esc(v || "–")}</span></dd>`;
+    return `<details class="einr"><summary>${squares(s, r)}<span class="small">${fmtDate(s.datum)}, ${esc(s.titel)}. ${r.tage} ${r.tage === 1 ? "Tag" : "Tage"} danach. Geschätzt ${r.selbst} %, erreicht ${r.score} %. ${usedKI(r.lernweg) ? "Mit KI" : "Ohne KI"}${r.kalt === false ? ", mit Nachschauen" : ""}.</span><span class="open">Einzelheiten</span></summary>
+      <dl class="einr-d">${s.kern.map(k => kat(`${k.id} ${esc(k.titel)}`, r.kern[k.id])).join("")}
+        ${kat("Übersetzung", r.probe)}${kat("Eigener Gedanke", r.eigen)}
+        <dt>Leere Sätze</dt><dd>${esc(String(r.leer ?? 0))}</dd>
+        ${(r.fehl || []).length ? `<dt>Fehlvorstellungen</dt><dd><span>${r.fehl.map(esc).join("<br>")}</span></dd>` : ""}
+        <dt>Nachbereitet mit</dt><dd>${esc(lw(r))}</dd></dl></details>`;
+  };
+  const gruppen = {}; rows.forEach(r => { const w = wer(r); (gruppen[w] = gruppen[w] || []).push(r); });
+  const namen = Object.keys(gruppen).filter(Boolean).sort((a, b) => a.localeCompare(b, "de"));
+  const gruppe = (titel, rs) => `<details class="person"><summary><b>${esc(titel)}</b><span class="small">${rs.length} ${rs.length === 1 ? "Einreichung" : "Einreichungen"}, im Schnitt ${Math.round(avg(rs.map(r => r.score)))} %</span></summary>${rs.slice().sort((a, b) => reihenfolge(a) < reihenfolge(b) ? -1 : 1).map(zeile).join("")}</details>`;
+  $("#einzeln").innerHTML = `<h2>Einzelne Einreichungen</h2>
+    <p class="small">Pro Codename oder Name sieht man, wie sich jemand über die Sitzungen entwickelt, ohne bei Codenamen zu wissen, wer es ist. Gespeichert sind nur Kategorien, keine Texte oder Zitate.</p>
+    ${namen.map(n => gruppe(n, gruppen[n])).join("")}${gruppen[""] ? gruppe("Anonym", gruppen[""]) : ""}`;
+}
 function renderDashboard() {
   $("#legendInline").innerHTML = KATS.map(k => `<span>${sq(k)}<span><b>${k}</b>: ${KAT_ERKL[k]}</span></span>`).join("");
   $("#dashCourse").textContent = `${course.titel}, ${course.lehrende}, ${course.semester}. Gemessen wird, was Studierende ohne Hilfsmittel können, pro Sitzung und Kernaussage, und ob das mit dem Lernen mit KI zusammenhängt.`;
@@ -1383,7 +1421,7 @@ function renderDashboard() {
   if (CONFIG.backendUrl) {
     $("#keyRow").hidden = false; if (!$("#lehrKey").value) $("#lehrKey").value = store.get(LS.key, "");
     if (liveRows) { rows = liveRows.filter(r => r.kurs === course.id); live = true; }
-    else { $("#dashBanner").innerHTML = `<p class="note">Schlüssel eingeben und auf „Daten laden“ klicken.</p>`; ["#kpis", "#dashSessions", "#legend", "#kiCompare"].forEach(x => $(x).innerHTML = ""); return; }
+    else { $("#dashBanner").innerHTML = `<p class="note">Schlüssel eingeben und auf „Daten laden“ klicken.</p>`; ["#kpis", "#dashSessions", "#legend", "#kiCompare", "#einzeln"].forEach(x => $(x).innerHTML = ""); return; }
   } else rows = demoData().concat(store.get(LS.demo, []));
   $("#dashBanner").innerHTML = live ? `<p class="note live">Live-Daten aus der Kurstabelle, ${rows.length} Einreichungen.</p>`
     : `<p class="note"><b>Demo-Daten.</b> Die Zahlen sind erfunden, um das Dashboard zu zeigen. Ein Effekt von KI-Nutzung ist nicht eingebaut, Unterschiede sind Zufall. Testeinreichungen aus diesem Browser werden dazugemischt.</p>`;
@@ -1437,6 +1475,7 @@ function renderDashboard() {
     </div>`;
   }).join("");
   $$(".tbtn").forEach(b => b.addEventListener("click", () => { const t = $("#tbl-" + b.dataset.tbl); t.hidden = !t.hidden; b.textContent = t.hidden ? "Als Tabelle" : "Tabelle ausblenden"; }));
+  renderEinzeln(rows);
 }
 
 /* ---------------- Tooltip ---------------- */
