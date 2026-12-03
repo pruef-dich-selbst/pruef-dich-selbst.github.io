@@ -1138,7 +1138,13 @@ $("#copyPrompt").addEventListener("click", async () => {
 
 /* ---------------- Ergebnis einlesen, tolerant gegenüber Formatfehlern ---------------- */
 function extractJson(raw) {
-  let t = raw.replace(/[“”„‟″]/g, '"').replace(/[‘’‚]/g, "'").replace(/ /g, " ");
+  // Erst so lesen, wie es kommt: Deutsche Anführungszeichen in Feedback oder Belegen sind gültiges JSON.
+  // Nur wenn das scheitert, typografische Anführungszeichen als JSON-Begrenzer deuten (kommt beim Kopieren aus Chat-Oberflächen vor).
+  const t0 = raw.replace(/\u00a0/g, " ");
+  try { return jsonAus(t0); }
+  catch (e) { try { return jsonAus(t0.replace(/[“”„‟″]/g, '"').replace(/[‘’‚]/g, "'")); } catch (e2) { throw e; } }
+}
+function jsonAus(t) {
   const fence = t.match(/```(?:json|JSON)?\s*([\s\S]*?)```/);
   if (fence && fence[1].includes("{")) t = fence[1];
   const start = t.indexOf("{");
@@ -1199,7 +1205,7 @@ $("#doApi").addEventListener("click", async () => {
     if (!j.ok) throw new Error(j.error || "Unbekannter Fehler");
     let p;
     try { p = parseResult(j.text, state.session); }
-    catch (e) { throw new Error("Die Auswertung kam in einem unerwarteten Format zurück. Bitte noch einmal versuchen."); }
+    catch (e) { throw new Error(`Die Auswertung kam in einem unerwarteten Format zurück (${e.message}) Bitte noch einmal versuchen.`); }
     $("#apiMsg").textContent = ""; acceptResult(p, "Claude Opus (Server)");
   } catch (e) {
     $("#apiMsg").className = "msg err"; $("#apiMsg").textContent = "Auswertung fehlgeschlagen: " + e.message;
