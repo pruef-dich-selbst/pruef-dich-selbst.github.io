@@ -188,6 +188,14 @@ table.data td:first-child { font-weight: 600; }
 .caveat { font-size: 14px; color: var(--muted); margin-top: 12px; max-width: 52em; }
 .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); margin: 0 0 22px; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
+.howto dl { display: grid; grid-template-columns: 10em 1fr; gap: 12px 24px; margin-top: 18px; max-width: 56em; font-size: 15px; line-height: 1.5; }
+.howto dt { font-weight: 700; }
+.howto dd { margin: 0; color: var(--ink-2); }
+.howto .kats { display: grid; gap: 6px; margin-top: 8px; }
+.howto .kats > span { display: flex; gap: 8px; align-items: baseline; }
+table.data td .soll { font-weight: 400; font-size: 14px; color: var(--ink-2); margin-top: 4px; max-width: 34em; }
+.sess .khint { font-size: 14px; color: var(--muted); margin: -8px 0 8px; }
+@media (max-width: 640px) { .howto dl { grid-template-columns: 1fr; gap: 4px; } .howto dd { margin-bottom: 10px; } }
 .sess { border-top: 1px solid var(--line-2); padding-top: 26px; margin-bottom: 56px; }
 .sess-h { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
 .sess-h .d { font-size: 14px; color: var(--muted); font-weight: 600; }
@@ -408,6 +416,17 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
   <div id="dashBanner"></div>
   <div class="keyrow" id="keyRow" hidden><input type="password" id="lehrKey" placeholder="Schlüssel für Lehrende"><button class="btn" id="loadLive">Daten laden</button></div>
   <div class="kpis" id="kpis"></div>
+  <div class="block howto" id="howto">
+    <h2>So liest du die Zahlen</h2>
+    <p class="small">Jede Einreichung besteht aus drei Antworten, die alle ohne Hilfsmittel gesprochen oder geschrieben werden. Eine KI ordnet sie nach einem festen Leitfaden ein. Inhaltlich zählt dabei nur der Erwartungshorizont der Lehrenden.</p>
+    <dl>
+      <dt>Verstehen</dt><dd>Die Übungsaufgabe der Sitzung frei beantworten. Für jede Sitzung legt die Lehrende fünf Kernaussagen fest, die eine gute Antwort enthalten sollte, abgekürzt K1 bis K5. Jede wird so eingeordnet:<div class="kats" id="legendInline"></div></dd>
+      <dt>Übersetzung</dt><dd>Einen Fachbegriff aus der Sitzung so erklären, dass ihn jemand ohne Soziologie versteht. Zeigt, ob hinter der Fachsprache Verständnis steckt oder nur die Sprechweise.</dd>
+      <dt>Eigener Gedanke</dt><dd>Ein eigener Einwand, ein Beispiel, eine Frage oder eine Verbindung, die über die Sitzung hinausgeht. „Eigenständig“ heißt: erkennbar eigen und nachvollziehbar begründet. Ob er stimmt, spielt keine Rolle.</dd>
+      <dt>Leere Sätze</dt><dd>Sätze, die fachlich klingen, aber nichts erklären. Streicht man die Fachbegriffe, bleibt keine Aussage übrig.</dd>
+      <dt>Ergebnis</dt><dd>Anteil der Kernaussagen, die sitzen. „Wackelt“ zählt halb.</dd>
+    </dl>
+  </div>
   <div class="block" id="kiCompare"></div>
   <div class="legend" id="legend"></div>
   <div id="dashSessions"></div>
@@ -628,6 +647,7 @@ In "kern" und "belege" steht jede Kernaussagen-ID aus dem Erwartungshorizont gen
 
 /* ===================================================================== */
 const KATS = ["sitzt", "wackelt", "falsch", "fehlt"];
+const KAT_ERKL = { sitzt: "richtig und in eigenen Worten erklärt oder an einem Beispiel gezeigt", wackelt: "kommt vor, aber unscharf, unvollständig oder nur als Begriff genannt", falsch: "die Antwort sagt etwas, das der Kernaussage widerspricht", fehlt: "kommt nicht vor" };
 const PROBE = ["bestanden", "teilweise", "nicht bestanden", "fehlt"];
 const EIGEN = ["eigenständig", "ansatzweise", "nicht eigenständig", "fehlt"];
 const COLOR = {
@@ -1220,7 +1240,7 @@ function median(arr) { if (!arr.length) return 0; const s = arr.slice().sort((a,
 function bar(counts, order, total, tipFn) {
   return `<div class="bar" role="img" aria-label="${order.map(o => `${o}: ${pct(counts[o] || 0, total)} %`).join(", ")}">` + order.filter(o => counts[o]).map(o => {
     const p = pct(counts[o], total);
-    return `<div class="seg ${SEG_CLASS[o] || o}" style="width:${100 * counts[o] / total}%;background:var(--${COLOR[o]})" data-tip="${esc(tipFn(o, counts[o], p))}">${p >= 12 ? p + " %" : ""}</div>`;
+    return `<div class="seg ${SEG_CLASS[o] || o}" style="width:${100 * counts[o] / total}%;background:var(--${COLOR[o]})" data-tip="${esc(tipFn(o, counts[o], p))}">${p >= 15 ? p + " %" : ""}</div>`;
   }).join("") + `</div>`;
 }
 function groupStats(rs) {
@@ -1229,6 +1249,7 @@ function groupStats(rs) {
     eigen: pct(rs.filter(r => r.eigen === "eigenständig").length, rs.length), over: Math.round(avg(rs.map(r => r.selbst - r.score))), leer: dec(avg(rs.map(r => r.leer || 0))) };
 }
 function renderDashboard() {
+  $("#legendInline").innerHTML = KATS.map(k => `<span>${sq(k)}<span><b>${k}</b>: ${KAT_ERKL[k]}</span></span>`).join("");
   $("#dashCourse").textContent = `${course.titel}, ${course.lehrende}, ${course.semester}. Gemessen wird, was Studierende ohne Hilfsmittel können, pro Sitzung und Kernaussage, und ob das mit dem Lernen mit KI zusammenhängt.`;
   let rows, live = false;
   if (CONFIG.backendUrl) {
@@ -1258,8 +1279,8 @@ function renderDashboard() {
     if (!rs.length) return `<div class="sess"><div class="sess-h"><div><div class="d">Sitzung vom ${fmtDate(s.datum)}</div><h3>${esc(s.titel)}</h3></div></div><p class="small">Noch keine Einreichungen.</p></div>`;
     const n = rs.length;
     const kc = s.kern.map(k => { const c = {}; KATS.forEach(x => c[x] = rs.filter(r => r.kern[k.id] === x).length); return { k, c }; });
-    const bars = kc.map(({ k, c }) => `<div class="barrow"><div class="bl"><b>${k.id}</b>${esc(k.titel)}</div>${bar(c, KATS, n, (o, cnt, p) => `${k.id}, ${o}: ${p} % (${cnt} von ${n})`)}</div>`).join("");
-    const table = `<div class="tablewrap"><table class="data" hidden id="tbl-${si}"><thead><tr><th>Kernaussage</th>${KATS.map(k => `<th>${k}</th>`).join("")}<th>n</th></tr></thead><tbody>${kc.map(({ k, c }) => `<tr><td>${k.id} ${esc(k.titel)}</td>${KATS.map(x => `<td>${pct(c[x], n)} %</td>`).join("")}<td>${n}</td></tr>`).join("")}</tbody></table></div>`;
+    const bars = kc.map(({ k, c }) => `<div class="barrow"><div class="bl" title="${esc(k.soll)}"><b>${k.id}</b>${esc(k.titel)}</div>${bar(c, KATS, n, (o, cnt, p) => `${k.id}, ${o}: ${p} % (${cnt} von ${n})`)}</div>`).join("");
+    const table = `<div class="tablewrap"><table class="data" hidden id="tbl-${si}"><thead><tr><th>Kernaussage</th>${KATS.map(k => `<th>${k}</th>`).join("")}<th>n</th></tr></thead><tbody>${kc.map(({ k, c }) => `<tr><td>${k.id} ${esc(k.titel)}<div class="soll">${esc(k.soll)}</div></td>${KATS.map(x => `<td>${pct(c[x], n)} %</td>`).join("")}<td>${n}</td></tr>`).join("")}</tbody></table></div>`;
     const pc = {}; PROBE.forEach(p => pc[p] = rs.filter(r => r.probe === p).length);
     const ec = {}; EIGEN.forEach(p => ec[p] = rs.filter(r => r.eigen === p).length);
     const early = rs.filter(r => r.tage <= 7), late = rs.filter(r => r.tage > 7);
@@ -1269,13 +1290,14 @@ function renderDashboard() {
       <div class="sess-h"><div><div class="d">Sitzung vom ${fmtDate(s.datum)}, ${n} Einreichungen</div><h3>${esc(s.titel)}</h3></div>
         <div class="idx">${Math.round(avg(rs.map(r => r.score)))} %<small>Ergebnis im Schnitt</small></div></div>
       <p class="q">${esc(s.frage)}</p>
+      <p class="khint">K1 bis K5 sind die Kernaussagen aus dem Erwartungshorizont. Unter „Als Tabelle“ steht jede ganz ausformuliert.</p>
       ${bars}
       <button class="tbtn" data-tbl="${si}">Als Tabelle</button>${table}
       <div class="minis">
         <div class="mini"><h4>Behalten</h4><table>
           <tr><td>bis 7 Tage danach</td><td class="n">n = ${early.length}</td><td class="p">${early.length ? Math.round(avg(early.map(r => r.score))) + " %" : "–"}</td></tr>
           <tr><td>ab 8 Tagen</td><td class="n">n = ${late.length}</td><td class="p">${late.length ? Math.round(avg(late.map(r => r.score))) + " %" : "–"}</td></tr></table></div>
-        <div class="mini"><h4>Übersetzung</h4>${bar(pc, PROBE, n, (o, c, p) => `${o}: ${p} % (${c} von ${n})`)}
+        <div class="mini"><h4>Übersetzung von „${esc(s.probe)}“</h4>${bar(pc, PROBE, n, (o, c, p) => `${o}: ${p} % (${c} von ${n})`)}
           <h4 class="second">Eigener Gedanke</h4>${bar(ec, EIGEN, n, (o, c, p) => `${o}: ${p} % (${c} von ${n})`)}</div>
         <div class="mini"><h4>Selbsteinschätzung</h4><table>
           <tr><td>geschätzt</td><td class="p">${Math.round(avg(rs.map(r => r.selbst)))} %</td></tr>
