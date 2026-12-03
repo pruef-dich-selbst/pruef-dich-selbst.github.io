@@ -194,6 +194,21 @@ table.data td:first-child { font-weight: 600; }
 .caveat { font-size: 14px; color: var(--muted); margin-top: 12px; max-width: 52em; }
 .legend { display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); margin: 0 0 22px; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
+details.howto { border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin: 0 0 40px; }
+details.howto > summary { cursor: pointer; padding: 14px 0; font-weight: 700; font-size: 17px; }
+details.howto > summary .small { font-weight: 400; margin-left: 10px; }
+details.howto[open] { padding-bottom: 20px; }
+.subtabs { display: flex; gap: 26px; border-bottom: 1px solid var(--line-2); margin: 0 0 28px; overflow-x: auto; scrollbar-width: none; }
+.subtabs button { appearance: none; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 600; color: var(--ink-2); padding: 10px 0 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; white-space: nowrap; }
+.subtabs button:hover { color: var(--ink); }
+.subtabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+details.sess > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
+details.sess > summary::-webkit-details-marker { display: none; }
+details.sess > summary::before { content: "▸"; color: var(--muted); font-size: 15px; padding-top: 2px; transition: transform .15s; }
+details.sess[open] > summary::before { transform: rotate(90deg); }
+details.sess > .sess-b { padding: 18px 0 0 24px; }
+@media (max-width: 640px) { details.sess > .sess-b { padding-left: 0; } .subtabs { gap: 16px; } .subtabs button { font-size: 15px; } }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .howto dl { display: grid; grid-template-columns: 10em 1fr; gap: 12px 24px; margin-top: 18px; max-width: 56em; font-size: 15px; line-height: 1.5; }
 .howto dt { font-weight: 700; }
 .howto dd { margin: 0; color: var(--ink-2); }
@@ -202,8 +217,8 @@ table.data td:first-child { font-weight: 600; }
 table.data td .soll { font-weight: 400; font-size: 14px; color: var(--ink-2); margin-top: 4px; max-width: 34em; }
 .sess .khint { font-size: 14px; color: var(--muted); margin: -8px 0 8px; }
 @media (max-width: 640px) { .howto dl { grid-template-columns: 1fr; gap: 4px; } .howto dd { margin-bottom: 10px; } }
-.sess { border-top: 1px solid var(--line-2); padding-top: 26px; margin-bottom: 56px; }
-#einzeln { border-top: 2px solid var(--ink); padding-top: 26px; }
+.sess { border-top: 1px solid var(--line-2); padding: 18px 0; }
+
 details.person { border-bottom: 1px solid var(--line-2); }
 details.person > summary { cursor: pointer; padding: 14px 0; font-size: 17px; list-style-position: outside; }
 details.person > summary .small { margin-left: 8px; }
@@ -220,8 +235,8 @@ details.einr[open] > summary .open { color: var(--muted); }
 @media (max-width: 640px) { details.einr { margin-left: 0; } .einr-d { grid-template-columns: 1fr; gap: 2px; } .einr-d dd { margin-bottom: 8px; } }
 .sess-h { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
 .sess-h .d { font-size: 14px; color: var(--muted); font-weight: 600; }
-.sess-h h3 { font-size: 23px; margin-top: 4px; }
-.sess-h .idx { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; text-align: right; line-height: 1; font-variant-numeric: tabular-nums; }
+.sess-h h3 { font-size: 21px; margin-top: 4px; }
+.sess-h .idx { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; text-align: right; line-height: 1; font-variant-numeric: tabular-nums; }
 .sess-h .idx small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-top: 6px; }
 .sess .q { font-size: 15px; color: var(--ink-2); margin: 8px 0 18px; max-width: 48em; }
 .barrow { display: grid; grid-template-columns: minmax(200px, 36%) 1fr; gap: 18px; align-items: center; margin: 9px 0; }
@@ -437,8 +452,8 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
   <div id="dashBanner"></div>
   <div class="keyrow" id="keyRow" hidden><input type="password" id="lehrKey" placeholder="Schlüssel für Lehrende"><button class="btn" id="loadLive">Daten laden</button></div>
   <div class="kpis" id="kpis"></div>
-  <div class="block howto" id="howto">
-    <h2>So liest du die Zahlen</h2>
+  <details class="howto" id="howto">
+    <summary>So liest du die Zahlen<span class="small">K1 bis K5, sitzt, wackelt, Übersetzung, eigener Gedanke</span></summary>
     <p class="small">Jede Einreichung besteht aus drei Antworten, die alle ohne Hilfsmittel gesprochen oder geschrieben werden. Eine KI ordnet sie nach einem festen Leitfaden ein. Inhaltlich zählt dabei nur der Erwartungshorizont der Lehrenden.</p>
     <dl>
       <dt>Verstehen</dt><dd>Die Übungsaufgabe der Sitzung frei beantworten. Für jede Sitzung legt die Lehrende fünf Kernaussagen fest, die eine gute Antwort enthalten sollte, abgekürzt K1 bis K5. Jede wird so eingeordnet:<div class="kats" id="legendInline"></div></dd>
@@ -447,11 +462,18 @@ footer.wrap { border-top: 1px solid var(--line); padding-top: 24px; padding-bott
       <dt>Leere Sätze</dt><dd>Sätze, die fachlich klingen, aber nichts erklären. Streicht man die Fachbegriffe, bleibt keine Aussage übrig.</dd>
       <dt>Ergebnis</dt><dd>Anteil der Kernaussagen, die sitzen. „Wackelt“ zählt halb.</dd>
     </dl>
+  </details>
+  <div class="subtabs" id="subtabs" role="tablist">
+    <button role="tab" data-panel="sitzungen" aria-selected="true">Sitzungen</button>
+    <button role="tab" data-panel="ki" aria-selected="false">Mit KI oder ohne</button>
+    <button role="tab" data-panel="einzeln" aria-selected="false">Einreichungen</button>
   </div>
-  <div class="block" id="kiCompare"></div>
-  <div class="legend" id="legend"></div>
-  <div id="dashSessions"></div>
-  <div class="block" id="einzeln"></div>
+  <div class="panel" id="panel-sitzungen">
+    <div class="legend" id="legend"></div>
+    <div id="dashSessions"></div>
+  </div>
+  <div class="panel" id="panel-ki" hidden><div id="kiCompare"></div></div>
+  <div class="panel" id="panel-einzeln" hidden><div id="einzeln"></div></div>
 </section>
 
 <section class="view info" id="view-info">
@@ -1379,6 +1401,10 @@ async function loadLive() {
   } catch (e) { $("#dashBanner").innerHTML = `<p class="note">Daten konnten nicht geladen werden: ${esc(e.message)}</p>`; }
 }
 $("#loadLive").addEventListener("click", loadLive);
+$$("#subtabs button").forEach(b => b.addEventListener("click", () => {
+  $$("#subtabs button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+  $$("#view-lehrende .panel").forEach(p => p.hidden = p.id !== "panel-" + b.dataset.panel);
+}));
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 const avg = arr => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
 const dec = v => v.toFixed(1).replace(".", ",");
@@ -1414,7 +1440,7 @@ function renderEinzeln(rows) {
   const gruppen = {}; rows.forEach(r => { const w = wer(r); (gruppen[w] = gruppen[w] || []).push(r); });
   const namen = Object.keys(gruppen).filter(Boolean).sort((a, b) => a.localeCompare(b, "de"));
   const gruppe = (titel, rs) => `<details class="person"><summary><b>${esc(titel)}</b><span class="small">${rs.length} ${rs.length === 1 ? "Einreichung" : "Einreichungen"}, im Schnitt ${Math.round(avg(rs.map(r => r.score)))} %</span></summary>${rs.slice().sort((a, b) => reihenfolge(a) < reihenfolge(b) ? -1 : 1).map(zeile).join("")}</details>`;
-  $("#einzeln").innerHTML = `<h2>Einzelne Einreichungen</h2>
+  $("#einzeln").innerHTML = `<h2 class="sr-only">Einzelne Einreichungen</h2>
     <p class="small">Pro Codename oder Name sieht man, wie sich jemand über die Sitzungen entwickelt, ohne bei Codenamen zu wissen, wer es ist. Gespeichert sind nur Kategorien, keine Texte oder Zitate.</p>
     ${namen.map(n => gruppe(n, gruppen[n])).join("")}${gruppen[""] ? gruppe("Anonym", gruppen[""]) : ""}`;
 }
@@ -1425,7 +1451,7 @@ function renderDashboard() {
   if (CONFIG.backendUrl) {
     $("#keyRow").hidden = false; if (!$("#lehrKey").value) $("#lehrKey").value = store.get(LS.key, "");
     if (liveRows) { rows = liveRows.filter(r => r.kurs === course.id); live = true; }
-    else { $("#dashBanner").innerHTML = `<p class="note">Schlüssel eingeben und auf „Daten laden“ klicken.</p>`; ["#kpis", "#dashSessions", "#legend", "#kiCompare", "#einzeln"].forEach(x => $(x).innerHTML = ""); return; }
+    else { $("#dashBanner").innerHTML = `<p class="note">Schlüssel eingeben und auf „Daten laden“ klicken.</p>`; ["#kpis", "#dashSessions", "#legend", "#kiCompare", "#einzeln"].forEach(x => $(x).innerHTML = ""); $("#subtabs").hidden = true; return; }
   } else rows = demoData().concat(store.get(LS.demo, []));
   $("#dashBanner").innerHTML = live ? `<p class="note live">Live-Daten aus der Kurstabelle, ${rows.length} Einreichungen.</p>`
     : `<p class="note"><b>Demo-Daten.</b> Die Zahlen sind erfunden, um das Dashboard zu zeigen. Ein Effekt von KI-Nutzung ist nicht eingebaut, Unterschiede sind Zufall. Testeinreichungen aus diesem Browser werden dazugemischt.</p>`;
@@ -1439,15 +1465,17 @@ function renderDashboard() {
   const ohneNachschauen = rows.filter(r => r.kalt !== false);
   const gK = groupStats(ohneNachschauen.filter(r => usedKI(r.lernweg))), gO = groupStats(ohneNachschauen.filter(r => !usedKI(r.lernweg)));
   const row = (lbl, g) => `<tr><td>${lbl}</td><td>${g ? g.n : "–"}</td><td>${g ? g.score + " %" : "–"}</td><td>${g ? g.probe + " %" : "–"}</td><td>${g ? g.eigen + " %" : "–"}</td><td>${g ? (g.over > 0 ? "+" : "") + g.over : "–"}</td><td>${g ? g.leer : "–"}</td></tr>`;
-  $("#kiCompare").innerHTML = `<h2>Mit KI gelernt oder ohne?</h2>
+  $("#kiCompare").innerHTML = `<h2 class="sr-only">Mit KI gelernt oder ohne?</h2>
     <p class="small">Gemessen wird immer ohne Hilfsmittel. Verglichen wird, wie die Personen vorher gelernt haben, über alle Sitzungen. Einreichungen, bei denen jemand angegeben hat, zwischendurch nachzuschauen, zählen hier nicht mit.</p>
     <div class="tablewrap"><table class="data"><thead><tr><th>Nachbereitung</th><th>n</th><th>Ergebnis</th><th>Übersetzung bestanden</th><th>Eigener Gedanke eigenständig</th><th>Selbstüber&shy;schätzung, Punkte</th><th>Leere Sätze</th></tr></thead>
     <tbody>${row("Mit KI", gK)}${row("Ohne KI", gO)}</tbody></table></div>
     <p class="caveat">Ergebnis ist der Durchschnitt pro Einreichung, „sitzt“ zählt voll, „wackelt“ halb. Selbstüberschätzung ist geschätzt minus erreicht. Das ist eine Beobachtung, kein Experiment: Wer mit KI lernt, unterscheidet sich vielleicht auch sonst.</p>`;
   $("#legend").innerHTML = KATS.map(k => `<span>${sq(k)}${k}</span>`).join("");
+  $("#subtabs").hidden = false;
+  const erste = course.sessions.findIndex(s => rows.some(r => r.sitzung === s.id));
   $("#dashSessions").innerHTML = course.sessions.map((s, si) => {
     const rs = rows.filter(r => r.sitzung === s.id);
-    if (!rs.length) return `<div class="sess"><div class="sess-h"><div><div class="d">Sitzung vom ${fmtDate(s.datum)}</div><h3>${esc(s.titel)}</h3></div></div><p class="small">Noch keine Einreichungen.</p></div>`;
+    if (!rs.length) return `<div class="sess"><div class="sess-h" style="padding-left:24px"><div><div class="d">Sitzung vom ${fmtDate(s.datum)}, noch keine Einreichungen</div><h3>${esc(s.titel)}</h3></div></div></div>`;
     const n = rs.length;
     const kc = s.kern.map(k => { const c = {}; KATS.forEach(x => c[x] = rs.filter(r => r.kern[k.id] === x).length); return { k, c }; });
     const bars = kc.map(({ k, c }) => `<div class="barrow"><div class="bl" title="${esc(k.soll)}"><b>${k.id}</b>${esc(k.titel)}</div>${bar(c, KATS, n, (o, cnt, p) => `${k.id}, ${o}: ${p} % (${cnt} von ${n})`)}</div>`).join("");
@@ -1457,9 +1485,9 @@ function renderDashboard() {
     const early = rs.filter(r => r.tage <= 7), late = rs.filter(r => r.tage > 7);
     const fehlCount = {}; rs.forEach(r => (r.fehl || []).forEach(f => fehlCount[f] = (fehlCount[f] || 0) + 1));
     const fehlTop = Object.entries(fehlCount).sort((a, b) => b[1] - a[1]).slice(0, 4);
-    return `<div class="sess">
-      <div class="sess-h"><div><div class="d">Sitzung vom ${fmtDate(s.datum)}, ${n} Einreichungen</div><h3>${esc(s.titel)}</h3></div>
-        <div class="idx">${Math.round(avg(rs.map(r => r.score)))} %<small>Ergebnis im Schnitt</small></div></div>
+    return `<details class="sess"${si === erste ? " open" : ""}><summary>
+      <div class="sess-h"><div><div class="d">Sitzung vom ${fmtDate(s.datum)}, ${n} ${n === 1 ? "Einreichung" : "Einreichungen"}</div><h3>${esc(s.titel)}</h3></div>
+        <div class="idx">${Math.round(avg(rs.map(r => r.score)))} %<small>Ergebnis im Schnitt</small></div></div></summary><div class="sess-b">
       <p class="q">${esc(s.frage)}</p>
       <p class="khint">K1 bis K5 sind die Kernaussagen aus dem Erwartungshorizont. Unter „Als Tabelle“ steht jede ganz ausformuliert.</p>
       ${bars}
@@ -1476,7 +1504,7 @@ function renderDashboard() {
           <tr><td>leere Sätze pro Antwort</td><td class="p">${dec(avg(rs.map(r => r.leer || 0)))}</td></tr></table></div>
       </div>
       ${fehlTop.length ? `<div class="quotes"><h4>Häufige Fehlvorstellungen</h4><ul>${fehlTop.map(([f, c]) => `<li>${esc(f)}<span>${c}×</span></li>`).join("")}</ul></div>` : ""}
-    </div>`;
+    </div></details>`;
   }).join("");
   $$(".tbtn").forEach(b => b.addEventListener("click", () => { const t = $("#tbl-" + b.dataset.tbl); t.hidden = !t.hidden; b.textContent = t.hidden ? "Als Tabelle" : "Tabelle ausblenden"; }));
   renderEinzeln(rows);
