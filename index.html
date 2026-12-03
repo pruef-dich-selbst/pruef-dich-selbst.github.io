@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Prüf dich selbst</title>
 <meta name="description" content="Was du ohne KI kannst: frei erklären, in Alltagssprache übersetzen, selbst weiterdenken. Ehrlich ausgewertet, freiwillig geteilt.">
 <style>
@@ -1114,7 +1115,7 @@ async function startSession(id) {
   goStep(2);
 }
 function checkS2() { $("#toS3").disabled = !(state.lernweg.length && state.selbst !== null); }
-function probeAuftrag(s) { return `Erklär ${s.probe} in zwei, drei Sätzen so, dass es jemand ohne Studium in diesem Fach versteht: ohne Fachbegriffe, mit einem Beispiel aus dem Alltag.`; }
+function probeAuftrag(s) { return `Erklär das in zwei, drei Sätzen so, dass es jemand ohne Studium in diesem Fach versteht: ohne Fachbegriffe, mit einem Beispiel aus dem Alltag.`; }
 $("#toS3").addEventListener("click", () => goStep(3));
 
 /* ---------------- 3 bis 5 Texte ---------------- */
@@ -1163,7 +1164,7 @@ TRANSKRIPT A (Antwort auf die Aufgabe, frei gesprochen):
 ${$("#tA").value.trim()}
 """
 
-TRANSKRIPT B (Übersetzung. Auftrag: ${probeAuftrag(s)}):
+TRANSKRIPT B (Übersetzung von „${s.probe}“. Auftrag: ${probeAuftrag(s)}):
 """
 ${$("#tB").value.trim()}
 """
