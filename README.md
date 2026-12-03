@@ -104,7 +104,7 @@ Das funktioniert in jedem Fach. Der Kodierleitfaden selbst steht zweimal im Code
 
 - Der Vergleich zwischen Lernen mit und ohne KI ist eine Beobachtung, kein Experiment. Wer mit KI lernt, unterscheidet sich vielleicht auch sonst. Für eine belastbare Aussage braucht es ein Design, in dem dieselben Personen abwechselnd mit und ohne KI nachbereiten.
 - Eine KI kodiert nicht fehlerfrei. Bevor man echte Daten auswertet, sollte man 10 bis 20 Antworten auch von Hand kodieren und die Übereinstimmung prüfen.
-- Die Erwartungshorizonte für die Sitzungen vom 09.11., 16.11., 23.11. und 30.11. sind Entwürfe aus den Vorlesungsfolien. Sie müssen von der Lehrenden geprüft werden.
+- Die Erwartungshorizonte für die Sitzungen vom 19.10. bis 30.11. sind Entwürfe aus den Vorlesungsfolien. Sie müssen von der Lehrenden geprüft werden.
 
 ## Datenschutz
 
