@@ -451,6 +451,7 @@ const COURSES = [{
       id: "p1-2026-11-30", datum: "2026-11-30", titel: "Interaktion, Organisation, Gesellschaft",
       frage: "Erläutern Sie Ähnlichkeiten und Unterschiede zwischen dem Mikro-Makro-Modell der Rational-Choice-Theorie und der Unterscheidung von Interaktion, Organisation und Gesellschaft!",
       probe: "der Unterschied zwischen einer Ebene und einem System",
+      begriffe: ["Rational Choice", "Mikro-Makro-Modell", "methodologischer Individualismus", "Coleman", "Esser", "Badewannenmodell", "Logik der Situation", "Logik der Selektion", "Logik der Aggregation", "Nutzenmaximierung", "Makrophänomene", "Mikroebene", "Meso", "Emergenz", "emergent", "Luhmann", "Interaktion", "Organisation", "Systemtypen", "Selbstreferenz", "Mitgliedschaft", "Anwesenheit", "Zerfallswahrscheinlichkeit", "Eigenlogik", "evolutionäre Errungenschaft", "Anschlussfähigkeit", "Durkheim", "Protestantismus"],
       kern: [
         { id: "K1", titel: "Erklärung über die Mikroebene",
           soll: "Im methodologischen Individualismus (Coleman, Esser) werden Makrophänomene über die Mikroebene erklärt: Logik der Situation (Makro zu Mikro), Logik der Selektion (Handeln, Nutzenmaximierung), Logik der Aggregation (Mikro zu Makro). Nur die Mikroebene gilt als beobachtbar, ein direkter Schluss von Makro auf Makro nur als Korrelation.",
@@ -483,6 +484,7 @@ const COURSES = [{
       id: "p1-2026-11-23", datum: "2026-11-23", titel: "Qualitative und quantitative Forschung und die funktionalistische Methode",
       frage: "Erläutern Sie Unterschiede und Ähnlichkeiten zwischen quantitativen und qualitativen Forschungsmethoden!",
       probe: "dass beide Methoden ihre eigene Faktizität erzeugen",
+      begriffe: ["quantitativ", "qualitativ", "diskrete Daten", "analoge Daten", "Modalitäten", "Erklären und Verstehen", "Kausalität", "Probabilität", "Faktizität", "Konstruktion", "Mustererkennung", "Deutungsmuster", "Beobachtungsprotokolle", "Sachangemessenheit", "signifikant", "Windelband", "nomothetisch", "idiographisch", "Weber", "funktionalistische Methode", "Interviewtranskript"],
       kern: [
         { id: "K1", titel: "Diskrete und analoge Daten",
           soll: "Quantitative Forschung arbeitet mit diskreten Daten: Übersetzung in Zahlen, Gewinn an Abstraktion, Verlust von Besonderheiten. Qualitative Forschung arbeitet mit analogen Daten: nahe am Ausgangssignal, allenfalls Medienwechsel, Gewinn originalgetreuer Formen, Verlust von Modalitäten. Beide gewinnen und verlieren etwas.",
@@ -515,6 +517,7 @@ const COURSES = [{
       id: "p1-2026-11-16", datum: "2026-11-16", titel: "System und Umwelt, Eigensinn",
       frage: "Welches Problem löst die Unterscheidung von System und Umwelt?",
       probe: "der Eigensinn eines Systems",
+      begriffe: ["System und Umwelt", "Eigensinn", "Summierungsüberschuss", "Ordnungsleistung", "Geschlossenheit", "Komplexität", "Husserl", "Bertalanffy", "organisierte Komplexität", "Selbstorganisation", "Selbstregulation", "Rückkopplung", "Kybernetik", "Thermostat", "Autonomie", "Indifferenz", "Anschlussfähigkeit", "von Foerster", "Konstruktivismus", "selektiv", "Luhmann"],
       kern: [
         { id: "K1", titel: "Ersetzt die Frage nach Ganzem und Teilen",
           soll: "Die ältere Frage, worin das „Mehr“ des Ganzen gegenüber seinen Teilen besteht, kam nicht weiter. Mit System und Umwelt wird das Mehr als Ordnungsleistung des Systems im Verhältnis zu seiner Umwelt verstanden, nicht als Summierungsüberschuss. Ein Innen ergibt nur Sinn mit einem Außen.",
@@ -547,6 +550,7 @@ const COURSES = [{
       id: "p1-2026-11-09", datum: "2026-11-09", titel: "Handeln und Strukturen",
       frage: "Welche Neuerung bringt Meads Handlungsbegriff für das soziologische Konzept einer Handlungsstruktur?",
       probe: "die Verzeitlichung des Strukturbegriffs",
+      begriffe: ["Mead", "Handlungsbegriff", "Handlungsstruktur", "Bewusstsein", "Handlungshemmung", "Handlungsphasen", "Impuls", "Manipulation", "Vollzug", "signifikante Symbole", "vokale Gesten", "generalisierter Anderer", "I und Me", "Gefangenendilemma", "Parsons", "AGIL-Schema", "RREEMM", "Verzeitlichung", "Strukturbegriff", "Zurechnungspunkte", "Sozialität"],
       kern: [
         { id: "K1", titel: "Umkehrung: Handlung vor Bewusstsein",
           soll: "Üblicherweise werden Geist, Identität, Subjekt und Bewusstsein dem Handeln vorausgesetzt. Mead kehrt das um: Sie entstehen im Handeln. Damit wird eine philosophische Frage zu einer soziologischen.",
@@ -701,10 +705,12 @@ const DEVICES = [
 function renderDictHelp() {
   const order = DEVICES.slice().sort((a, b) => (b.id === PLATFORM) - (a.id === PLATFORM));
   $("#devList").innerHTML = order.map(d => `<div class="dev${d.id === PLATFORM ? " mine" : ""}"><b>${d.name}</b><span>${d.how}</span></div>`).join("");
-  $("#micNote").textContent = SR
+  $("#micNote").textContent = CAN_SCRIBE && !scribeAus
+    ? "Der Aufnahme-Knopf schreibt mit ElevenLabs Scribe mit und kennt die Fachbegriffe der Sitzung. Deine Aufnahme geht dafür an ElevenLabs in den USA."
+    : SR
     ? "Der Aufnahme-Knopf nutzt die Spracherkennung deines Browsers. Je nach Browser läuft sie über Server von Google oder Apple."
     : "Dein Browser kann hier nicht selbst mitschreiben. Nutz die Diktierfunktion deines Geräts oder öffne die Seite in Chrome, Edge oder Safari.";
-  if (!SR) { $$(".mic").forEach(m => m.hidden = true); $("#dictHelp").open = true; $("#dictHelp summary").textContent = "So diktierst du auf deinem Gerät"; }
+  if (!SR && !CAN_SCRIBE) { $$(".mic").forEach(m => m.hidden = true); $("#dictHelp").open = true; $("#dictHelp summary").textContent = "So diktierst du auf deinem Gerät"; }
 }
 let rec = null, recTa = null, recWanted = false, recBase = "";
 function setMicUI(on) {
@@ -717,8 +723,137 @@ function setMicUI(on) {
     else if (s.textContent === "hört zu …") s.textContent = "";
   });
 }
-function stopRec() { recWanted = false; if (rec) { try { rec.stop(); } catch (e) {} } setMicUI(false); }
+function stopRec() { recWanted = false; if (rec) { try { rec.stop(); } catch (e) {} } if (sc) stopScribe(sc); setMicUI(false); }
 function startRec(ta) {
+  if (CAN_SCRIBE && !scribeAus) startScribe(ta); else startBrowserRec(ta);
+}
+
+/* Live-Mitschrift mit ElevenLabs Scribe, nur mit Server. Der Ton geht direkt vom Browser zu ElevenLabs,
+   mit einem Einmal-Ticket aus dem Apps Script. Die Fachbegriffe der Sitzung gehen als Keyterms mit.
+   Klappt das nicht, übernimmt die Spracherkennung des Browsers. */
+const SCRIBE_MODEL = "scribe_v3_live";
+const CAN_SCRIBE = !!(CONFIG.backendUrl && window.AudioWorkletNode && window.WebSocket && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+let scribeAus = false, sc = null;
+const WORKLET = `class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor("pcm-sammler",P)`;
+const micStatus = (ta, t) => { const el = document.querySelector(`[data-status="${ta.id}"]`); if (el) el.textContent = t; };
+function keytermsFor(session) {
+  const out = []; let len = 0;
+  for (const t of (session && session.begriffe) || []) { if (out.length >= 100 || len + t.length > 1000) break; out.push(t); len += t.length; }
+  return out;
+}
+/* Scribe nimmt PCM mit 16000, 22050, 24000, 44100 oder 48000 Hz. Mikrofone liefern meist 48000 oder 44100,
+   das wird ganzzahlig auf 16000 bzw. 22050 heruntergerechnet. */
+function zielRate(rate) {
+  for (const f of [6, 4, 3, 2, 1]) { const r = rate / f; if (Number.isInteger(r) && [16000, 22050, 24000, 44100, 48000].includes(r)) return [f, r]; }
+  return null;
+}
+function pcmB64(f32, factor) {
+  const n = Math.floor(f32.length / factor), pcm = new Int16Array(n);
+  for (let i = 0; i < n; i++) { let v = 0; for (let j = 0; j < factor; j++) v += f32[i * factor + j]; pcm[i] = Math.max(-1, Math.min(1, v / factor)) * 0x7fff; }
+  const b = new Uint8Array(pcm.buffer); let bin = "";
+  for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function scribeShow(s) {
+  s.ta.value = recBase + (s.partial ? (recBase ? " " : "") + s.partial : "");
+  s.ta.dispatchEvent(new Event("input"));
+}
+function scribeChunk(s, b64, commit) {
+  const msg = JSON.stringify({ message_type: "input_audio_chunk", audio_base_64: b64, commit, sample_rate: s.rate });
+  if (s.open && s.ws.readyState === 1) s.ws.send(msg); else if (s.queue.length < 240) s.queue.push(msg);
+}
+function scribeTakeAudio(s) {
+  const f = new Float32Array(s.accLen); let o = 0;
+  for (const a of s.acc) { f.set(a, o); o += a.length; }
+  s.acc = []; s.accLen = 0;
+  return pcmB64(f, s.factor);
+}
+/* Letztes Stück vor dem Abschluss, nie leer: sonst 0,1 Sekunden Stille. */
+function scribeRest(s) { return s.accLen ? scribeTakeAudio(s) : pcmB64(new Float32Array(Math.round(s.rate / 10) * s.factor), s.factor); }
+function scribeAudioAus(s) {
+  try { s.stream && s.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  try { s.ctx && s.ctx.state !== "closed" && s.ctx.close(); } catch (e) {}
+}
+function scribeEnde(s) {
+  scribeAudioAus(s); clearTimeout(s.timer);
+  if (s.partial) { recBase = (recBase ? recBase + " " : "") + s.partial; s.partial = ""; scribeShow(s); }
+  try { s.ws && s.ws.readyState <= 1 && s.ws.close(); } catch (e) {}
+  if (sc === s) sc = null;
+}
+function stopScribe(s) {
+  if (s.stopped) return;
+  s.stopped = true; scribeAudioAus(s);
+  if (!s.ws) { scribeEnde(s); return; }
+  if (s.open) scribeChunk(s, scribeRest(s), true);
+  s.timer = setTimeout(() => scribeEnde(s), 4000);   // auf den letzten Satz warten, dann schließen
+}
+function scribeFehler(s, grund) {
+  if (s.fehler) return;
+  s.fehler = true;
+  const lief = s.open;
+  scribeEnde(s);
+  if (s.stopped && lief) return;
+  recWanted = false; setMicUI(false);
+  if (grund === "mikro") { micStatus(s.ta, "Kein Zugriff aufs Mikrofon. Erlaub es im Browser oder nutz die Diktierfunktion deines Geräts."); if ($("#dictHelp")) $("#dictHelp").open = true; return; }
+  if (lief) { micStatus(s.ta, "Die Verbindung ist abgebrochen. Drück noch einmal auf Aufnehmen, der Text bleibt stehen."); return; }
+  scribeAus = true; renderDictHelp();   // für den Rest des Besuchs die Browser-Erkennung nehmen
+  if (SR) startBrowserRec(s.ta);
+  else micStatus(s.ta, "Mitschreiben klappt gerade nicht. Nutz die Diktierfunktion deines Geräts.");
+}
+async function startScribe(ta) {
+  stopRec();
+  recTa = ta; recWanted = true; recBase = ta.value.replace(/\s+$/, "");
+  setMicUI(true);
+  const s = sc = { ta, queue: [], acc: [], accLen: 0, open: false, partial: "", stopped: false };
+  try {
+    s.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ziel = zielRate(s.ctx.sampleRate);
+    if (!ziel) throw new Error("rate");
+    [s.factor, s.rate] = ziel;
+    const ticket = fetch(CONFIG.backendUrl, { method: "POST", body: JSON.stringify({ action: "sttTicket", kurscode: store.get(LS.kurscode, "") }) }).then(r => r.json());
+    try { s.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { return scribeFehler(s, "mikro"); }
+    if (s.stopped) return scribeEnde(s);
+    await s.ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" })));
+    const node = new AudioWorkletNode(s.ctx, "pcm-sammler"), chunk = s.factor * Math.round(s.rate / 4);
+    node.port.onmessage = e => {
+      if (s.stopped) return;
+      s.acc.push(e.data); s.accLen += e.data.length;
+      if (s.accLen >= chunk) scribeChunk(s, scribeTakeAudio(s), false);
+    };
+    s.ctx.createMediaStreamSource(s.stream).connect(node);
+    node.connect(s.ctx.destination);   // gibt nur Stille aus, hält den Knoten aber am Laufen
+    await s.ctx.resume();
+    const t = await ticket;
+    if (!t.ok) throw new Error(t.error || "ticket");
+    if (s.stopped && !s.queue.length) return scribeEnde(s);
+    const q = new URLSearchParams({ model_id: SCRIBE_MODEL, token: t.token, audio_format: "pcm_" + s.rate, language_code: "deu", commit_strategy: "vad" });
+    keytermsFor(state.session).forEach(k => q.append("keyterms", k));
+    s.ws = new WebSocket("wss://api.elevenlabs.io/v1/speech-to-text/realtime?" + q);
+    s.ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      const typ = m.message_type;
+      if (typ === "session_started") {
+        s.open = true; s.queue.forEach(x => s.ws.send(x)); s.queue = [];
+        if (s.stopped) scribeChunk(s, scribeRest(s), true);
+      } else if (typ === "partial_transcript") {
+        s.partial = (m.text || "").trim(); scribeShow(s);
+      } else if (typ === "committed_transcript") {
+        const txt = (m.text || "").trim();
+        if (txt) recBase = (recBase ? recBase + " " : "") + txt;
+        s.partial = ""; scribeShow(s);
+        if (s.stopped) scribeEnde(s);
+      } else if (/error|exceeded|limit|throttled|overflow|exhausted|invalid|unaccepted/.test(typ || "")) {
+        console.warn("Scribe:", m); scribeFehler(s, typ);
+      }
+    };
+    s.ws.onerror = () => scribeFehler(s, "ws");
+    s.ws.onclose = () => { if (!s.stopped) scribeFehler(s, "ws"); };
+  } catch (e) {
+    console.warn("Scribe nicht verfügbar:", e); scribeFehler(s, "start");
+  }
+}
+function startBrowserRec(ta) {
   if (!SR) return;
   stopRec();
   recTa = ta; recWanted = true; recBase = ta.value.replace(/\s+$/, "");

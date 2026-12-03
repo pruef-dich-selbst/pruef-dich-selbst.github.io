@@ -64,7 +64,18 @@ Studierende brauchen keinen KI-Account, nur den Link und den Kurscode. Der Aufna
 
 ## Sprechen statt tippen
 
-Auf der Seite gibt es einen Aufnahme-Knopf, der live mitschreibt. Er nutzt die Spracherkennung des Browsers, das klappt in Chrome, Edge und Safari. Je nach Browser läuft die Erkennung über Server von Google oder Apple. Wo der Knopf nicht geht, etwa in Firefox, zeigt die Seite stattdessen, wie man auf iPhone, Android, Mac oder Windows die Diktierfunktion des Geräts nutzt.
+Auf der Seite gibt es einen Aufnahme-Knopf, der live mitschreibt.
+
+**Mit Server und ElevenLabs (empfohlen):** Der Knopf schreibt mit ElevenLabs Scribe (`scribe_v3_live`) mit. Pro Sitzung steht in `index.html` eine Liste `begriffe`, die als Keyterms mitgeht, damit Fachwörter und Namen richtig erkannt werden. Einrichtung:
+
+1. Auf elevenlabs.io einen API-Schlüssel anlegen: eingeschränkt auf „Speech to Text“, alles andere „No Access“, mit Ablaufdatum und Credit-Limit.
+2. In den Skripteigenschaften `ELEVENLABS_API_KEY` eintragen und Code.gs neu bereitstellen.
+
+Das Apps Script holt pro Aufnahme ein Einmal-Ticket (15 Minuten gültig, nur mit gültigem Kurscode), der Schlüssel bleibt auf dem Server. Kosten: etwa 0,22 Dollar pro Stunde Audio plus Aufschlag für die Keyterms, eine Antwort von fünf Minuten also rund 2 Cent.
+
+Im Test mit einem Text zu Mead (130 Wörter) lag die Wortfehlerquote bei ElevenLabs bei 9 % (alle 18 Fachbegriffe richtig, Versprecher werden wörtlich mitgeschrieben), bei der Spracherkennung von Chrome bei 45 % (7 von 18 Fachbegriffen richtig, aus „Mead“ wurde etwa „Miete“).
+
+**Ohne ElevenLabs:** Der Knopf nutzt die Spracherkennung des Browsers, das klappt in Chrome, Edge und Safari. Je nach Browser läuft die Erkennung über Server von Google oder Apple. Wo der Knopf nicht geht, zeigt die Seite stattdessen, wie man auf iPhone, Android, Mac oder Windows die Diktierfunktion des Geräts nutzt. Wenn ElevenLabs nicht erreichbar ist, wechselt die Seite von selbst auf diesen Weg.
 
 ## Schriften
 
@@ -98,6 +109,6 @@ Das funktioniert in jedem Fach. Der Kodierleitfaden selbst steht zweimal im Code
 ## Datenschutz
 
 - Für die Auswertung gehen die Texte über das Google-Skript an die Claude-API. Gespeichert werden sie dabei nicht.
-- Beim Aufnahme-Knopf verarbeitet die Spracherkennung des Browsers die Sprache, je nach Browser bei Google oder Apple.
+- Beim Aufnahme-Knopf geht die Aufnahme mit ElevenLabs an ElevenLabs. Dort wird sie standardmäßig in den USA verarbeitet und gespeichert. Sofortiges Löschen (Zero Retention) und Speicherung in der EU gibt es nur im Enterprise-Tarif. Ohne ElevenLabs verarbeitet die Spracherkennung des Browsers die Sprache, je nach Browser bei Google oder Apple.
 - In der Tabelle landen nur Kategorien, und nur nach Einwilligung auf der Seite. Standard ist anonym, Codename oder Name sind freiwillig.
 - Vor einem echten Einsatz mit der Datenschutzstelle der LMU klären, ob Google und Anthropic als Dienste in Ordnung sind, und den Einwilligungstext bei Bedarf anpassen.

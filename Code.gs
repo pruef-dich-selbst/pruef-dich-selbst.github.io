@@ -11,6 +11,8 @@
  *   KURSCODES          z. B. "Theorie" oder mehrere: "Theorie,Gender"
  *   LEHR_KEY           Schlüssel für das Dashboard
  *   TAGESLIMIT         optional, Auswertungen pro Tag insgesamt (Standard 300)
+ *   ELEVENLABS_API_KEY optional, für die Live-Mitschrift mit ElevenLabs Scribe. Ohne ihn nutzt die
+ *                      Seite die Spracherkennung des Browsers.
  *
  * Einrichtung: siehe README.md
  */
@@ -19,6 +21,7 @@ const MODEL = 'claude-opus-5-5';
 const EFFORT = 'medium';        // low | medium | high. Höher = gründlicher, aber teurer und langsamer.
 const MAX_TOKENS = 8000;        // Obergrenze für Denken plus Antwort
 const MAX_USER_CHARS = 40000;   // schützt vor Missbrauch des API-Schlüssels
+const STT_TAGESLIMIT = 1500;    // Aufnahmen mit ElevenLabs pro Tag insgesamt (pro Antwortfeld eine)
 const SHEET_NAME = 'Einreichungen';
 const HEADER = ['eingang', 'kurs', 'sitzung', 'tage', 'kalt', 'lernweg', 'selbst', 'score', 'auswertung', 'kern', 'leer', 'probe', 'eigen', 'fehl', 'modus', 'codename', 'name'];
 const KATS = ['sitzt', 'wackelt', 'falsch', 'fehlt'];
@@ -74,6 +77,7 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (!kurscodeOk_(d.kurscode)) return json_({ ok: false, error: 'Kurscode falsch oder fehlt.' });
     if (d.action === 'pruefen') return json_({ ok: true });   // nur Kurscode prüfen, kostet nichts
+    if (d.action === 'sttTicket') return sttTicket_();
     if (d.action === 'auswerten') return auswerten_(d);
     if (d.action === 'senden') return senden_(d.daten || {});
     return json_({ ok: false, error: 'Unbekannte Aktion.' });
@@ -111,6 +115,20 @@ function auswerten_(d) {
   const text = (body.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
   if (!text.trim()) return json_({ ok: false, error: 'Die KI hat keine Auswertung geliefert. Bitte noch einmal versuchen.' });
   return json_({ ok: true, text: text });
+}
+
+/* Einmal-Ticket für die Live-Mitschrift mit ElevenLabs Scribe. Der Browser verbindet sich damit direkt
+   mit ElevenLabs, der Schlüssel bleibt hier. Ein Ticket gilt 15 Minuten und nur für eine Aufnahme. */
+function sttTicket_() {
+  const key = PropertiesService.getScriptProperties().getProperty('ELEVENLABS_API_KEY');
+  if (!key) return json_({ ok: false, error: 'Keine Live-Mitschrift eingerichtet.' });
+  if (!zaehlerOk_('stt_', STT_TAGESLIMIT)) return json_({ ok: false, error: 'Das Tageslimit für Aufnahmen ist erreicht.' });
+  const res = UrlFetchApp.fetch('https://api.elevenlabs.io/v1/single-use-token/realtime_scribe', {
+    method: 'post', headers: { 'xi-api-key': key }, muteHttpExceptions: true
+  });
+  const body = parse_(res.getContentText('UTF-8'), {});
+  if (res.getResponseCode() !== 200 || !body.token) return json_({ ok: false, error: 'ElevenLabs ' + res.getResponseCode() });
+  return json_({ ok: true, token: body.token });
 }
 
 function senden_(d) {
@@ -167,12 +185,15 @@ function kurscodeOk_(c) {
 }
 
 function tageslimitOk_() {
+  return zaehlerOk_('zaehler_', parseInt(PropertiesService.getScriptProperties().getProperty('TAGESLIMIT'), 10) || 300);
+}
+
+function zaehlerOk_(prefix, limit) {
   const props = PropertiesService.getScriptProperties();
-  const limit = parseInt(props.getProperty('TAGESLIMIT'), 10) || 300;
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const k = 'zaehler_' + Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
+    const k = prefix + Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd');
     const n = parseInt(props.getProperty(k), 10) || 0;
     if (n >= limit) return false;
     props.setProperty(k, String(n + 1));
