@@ -799,7 +799,7 @@ const COLOR = {
   "eigenständig": "sitzt", "ansatzweise": "wackelt", "nicht eigenständig": "fehlt"
 };
 const SEG_CLASS = { "nicht bestanden": "falsch", "eigenständig": "sitzt", "nicht eigenständig": "nichteigen" };
-const EMOJI = { sitzt: "🟩", wackelt: "🟨", falsch: "🟥", fehlt: "⬜", "bestanden": "🟩", "teilweise": "🟨", "nicht bestanden": "🟥", "eigenständig": "🟩", "ansatzweise": "🟨", "nicht eigenständig": "⬜" };
+const EMOJI = { sitzt: "🟦", wackelt: "🟪", falsch: "🟥", fehlt: "⬜", "bestanden": "🟦", "teilweise": "🟪", "nicht bestanden": "🟥", "eigenständig": "🟦", "ansatzweise": "🟪", "nicht eigenständig": "⬜" };
 const LERNWEG = [
   { id: "folien", label: "Folien oder Mitschrift wiederholt" },
   { id: "text", label: "Den Originaltext gelesen" },
@@ -1301,7 +1301,7 @@ function shareText(s, r) {
   const prev = store.get(LS.results, []).filter(x => x.sitzung === s.id && x.ts !== r.ts).pop();
   let t = `Prüf dich selbst, ${course.kurz}, ${s.titel}\nVerstehen ${sqs}\nÜbersetzen ${EMOJI[r.probe]}  Selbst denken ${EMOJI[r.eigen]}\nGeschätzt ${r.selbst} %, erreicht ${r.score} %`;
   if (prev) t += `\nVorher ${s.kern.map(k => EMOJI[prev.kern[k.id]]).join("")}`;
-  return t;
+  return t + "\n🟦 sitzt  🟪 wackelt  🟥 falsch  ⬜ fehlt";
 }
 $("#copyShare").addEventListener("click", async () => { const ok = await copyText($("#shareText").textContent); $("#shareMsg").className = "msg " + (ok ? "ok" : "err"); $("#shareMsg").textContent = ok ? "Kopiert." : "Bitte von Hand kopieren."; });
 function randomCodename() {
