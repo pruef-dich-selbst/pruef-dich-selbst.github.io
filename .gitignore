@@ -1,0 +1,10 @@
+.git.nosync
+.DS_Store
+CLAUDE.md
+.claude/
+Testantworten.md
+Beispiel-Korrekturbogen.png
+Beispiel-Korrekturbogen.pdf
+Mail-an-Saake.txt
+kurse.json
+verschluesseln.js
